@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { SectionKey } from '../data/defaults';
+import { SECTION_META, SectionKey } from '../data/blogContent';
 
 export interface MenuBarProps {
   activeSection: SectionKey;
@@ -8,12 +8,13 @@ export interface MenuBarProps {
   onTogglePlay: () => void;
 }
 
-const NAV_ITEMS: { key: SectionKey; label: string }[] = [
-  { key: 'home', label: 'Home' },
-  { key: 'notas', label: 'Notas' },
-  { key: 'libros', label: 'Libros' },
-  { key: 'quotes', label: 'Quotes' },
-  { key: 'visitas', label: 'Visitas' },
+const NAV_KEYS: SectionKey[] = [
+  'home',
+  'apuntes',
+  'resenas',
+  'videos',
+  'quotes',
+  'espacio',
 ];
 
 function getFormattedClock(): string {
@@ -44,7 +45,12 @@ export const MenuBar: React.FC<MenuBarProps> = ({
       <div className="max-w-6xl mx-auto px-3 sm:px-6 h-11 flex items-center justify-between gap-2">
         <div className="flex items-center gap-3 sm:gap-5 min-w-0">
           {/* Pixelated Mac startup icon */}
-          <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => onSelectSection('home')}
+            className="flex items-center gap-2 shrink-0 cursor-pointer"
+            title="Ir a Home — Estudio de personalización"
+          >
             <svg
               width="18"
               height="18"
@@ -70,28 +76,29 @@ export const MenuBar: React.FC<MenuBarProps> = ({
             <span className="font-pixel text-xs sm:text-sm tracking-tight truncate">
               ANTENA.OS
             </span>
-          </div>
+          </button>
 
           {/* Primary Desktop Subsection Navigation */}
           <nav
-            className="hidden md:flex items-center gap-4 text-xs font-mono-mac font-medium"
+            className="hidden lg:flex items-center gap-3.5 text-xs font-mono-mac font-medium"
             aria-label="Subsecciones"
           >
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.key;
+            {NAV_KEYS.map((key) => {
+              const meta = SECTION_META[key];
+              const isActive = activeSection === key;
               return (
                 <button
-                  key={item.key}
+                  key={key}
                   type="button"
-                  data-section={item.key}
-                  onClick={() => onSelectSection(item.key)}
-                  className={`section-nav cursor-pointer ${
+                  data-section={key}
+                  onClick={() => onSelectSection(key)}
+                  className={`section-nav cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'underline underline-offset-4 font-bold'
                       : 'opacity-70 hover:opacity-100'
                   }`}
                 >
-                  {item.label}
+                  {meta.label}
                 </button>
               );
             })}
@@ -133,22 +140,23 @@ export const MobileNavBar: React.FC<{
 }> = ({ activeSection, onSelectSection }) => {
   return (
     <nav
-      className="md:hidden mac-window p-2 grid grid-cols-5 gap-1 font-mono-mac text-[11px]"
+      className="lg:hidden mac-window p-2 grid grid-cols-3 sm:grid-cols-6 gap-1.5 font-mono-mac text-[11px]"
       aria-label="Subsecciones móvil"
     >
-      {NAV_ITEMS.map((item) => {
-        const isActive = activeSection === item.key;
+      {NAV_KEYS.map((key) => {
+        const meta = SECTION_META[key];
+        const isActive = activeSection === key;
         return (
           <button
-            key={item.key}
+            key={key}
             type="button"
-            data-section={item.key}
-            onClick={() => onSelectSection(item.key)}
-            className={`section-nav-mobile mac-btn py-2 text-center font-semibold ${
+            data-section={key}
+            onClick={() => onSelectSection(key)}
+            className={`section-nav-mobile mac-btn py-2 px-1.5 text-center font-semibold truncate ${
               isActive ? 'mac-chip-active' : ''
             }`}
           >
-            {item.label}
+            {meta.shortLabel}
           </button>
         );
       })}

@@ -4,11 +4,16 @@ import { buildThemeFromHSL } from './theme';
 import { hashCell } from './canvas';
 import { SPRITES, UI_SPRITES, getActiveSpriteKeys, DITHER_PATTERNS } from '../data/sprites';
 import {
-  getBookStatusLabel,
-  getCurrentReadingBook,
-  formatQuoteText,
-  INITIAL_BOOKS,
-} from '../data/defaults';
+  BLOG_SECTIONS_ORDER,
+  formatScratchpadAsPlainText,
+  INITIAL_ARTICLES,
+  INITIAL_BOOK_REVIEWS,
+  INITIAL_CURATED_QUOTES,
+  INITIAL_SCRATCHPAD_ITEMS,
+  INITIAL_VIDEOS,
+  SCRATCHPAD_CATEGORIES,
+  SECTION_META,
+} from '../data/blogContent';
 import { formatPomodoroTime } from '../hooks/usePomodoro';
 
 test('buildThemeFromHSL creates light theme when lightness >= 50 and dark theme when < 50', () => {
@@ -58,18 +63,45 @@ test('dither patterns return valid pixel markers', () => {
   assert.equal(DITHER_PATTERNS[2](7, 7), '1');
 });
 
-test('book helpers compute status labels and find current reading book', () => {
-  assert.equal(getBookStatusLabel(0), 'Pendiente');
-  assert.equal(getBookStatusLabel(50), 'Leyendo');
-  assert.equal(getBookStatusLabel(100), 'Terminado');
-
-  const current = getCurrentReadingBook(INITIAL_BOOKS);
-  assert.equal(current?.title, 'The Design of Everyday Things');
+test('all 5 blog sections and Home have exact required Spanish subtitles', () => {
+  assert.equal(BLOG_SECTIONS_ORDER.length, 5);
+  assert.equal(
+    SECTION_META.home.subtitle,
+    'Hola, aquí puedes customizar tus colores y tu panel de fondo'
+  );
+  assert.equal(
+    SECTION_META.apuntes.subtitle,
+    'Aquí nuestros artículos y notas de tu interés'
+  );
+  assert.equal(
+    SECTION_META.resenas.subtitle,
+    'Aquí las reseñas de los libros que nos han gustado'
+  );
+  assert.equal(
+    SECTION_META.videos.subtitle,
+    'Aquí nuestra versión en video de nuestros apuntes'
+  );
+  assert.equal(
+    SECTION_META.quotes.subtitle,
+    'Aquí las frases que acompañan nuestro día a día'
+  );
+  assert.equal(
+    SECTION_META.espacio.subtitle,
+    'Aquí un espacio temporal para tus ideas relámpago, wish list de cosas que quieres hacer (libros a leer, series por ver, películas por ver, recetas que quieres cocinar, cosas que quieres hacer)'
+  );
 });
 
-test('formatQuoteText wraps unquoted text in curly quotes', () => {
-  assert.equal(formatQuoteText('Hola mundo'), '“Hola mundo”');
-  assert.equal(formatQuoteText('“Ya tiene comillas”'), '“Ya tiene comillas”');
+test('editorial datasets and 6 scratchpad categories are populated', () => {
+  assert.ok(INITIAL_ARTICLES.length >= 4);
+  assert.ok(INITIAL_BOOK_REVIEWS.length >= 4);
+  assert.ok(INITIAL_VIDEOS.length >= 4);
+  assert.ok(INITIAL_CURATED_QUOTES.length >= 6);
+  assert.equal(SCRATCHPAD_CATEGORIES.length, 6);
+
+  const exported = formatScratchpadAsPlainText(INITIAL_SCRATCHPAD_ITEMS, 'Carla');
+  assert.ok(exported.includes('MI ESPACIO TEMPORAL (Carla)'));
+  assert.ok(exported.includes('[IDEAS RELÁMPAGO]'));
+  assert.ok(exported.includes('[LIBROS A LEER]'));
 });
 
 test('formatPomodoroTime formats seconds as MM:SS', () => {
