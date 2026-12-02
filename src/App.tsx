@@ -4,90 +4,45 @@
  */
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import {
-  BookItem,
-  DEFAULT_MOOD,
-  GuestbookEntry,
-  INITIAL_BOOKS,
-  INITIAL_GUESTBOOK_ENTRIES,
-  INITIAL_NOTES,
-  INITIAL_QUOTES,
-  NoteItem,
-  QuoteItem,
-  SECTION_TITLES,
-  SectionKey,
-  STORAGE_KEYS,
-} from './data/defaults';
-import { MainSpriteKey, MotifFilter } from './data/sprites';
+import { SECTION_META, SectionKey } from './data/blogContent';
+import { STORAGE_KEYS } from './data/defaults';
+import { MotifFilter } from './data/sprites';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { useTheme } from './hooks/useTheme';
 import { MacWindow } from './components/ui/MacWindow';
 import { MenuBar, MobileNavBar } from './components/MenuBar';
 import { WelcomeBar } from './components/WelcomeBar';
 import { MacintoshBackground } from './components/MacintoshBackground';
-import { HomeSection } from './components/HomeSection';
-import { NotesSection } from './components/NotesSection';
-import { BooksSection } from './components/BooksSection';
-import { QuotesSection } from './components/QuotesSection';
-import { GuestbookSection } from './components/GuestbookSection';
-import { MacAudioWidget } from './components/MacAudioWidget';
-import { ControlPanelWidget } from './components/ControlPanelWidget';
-import { SpriteCatalog } from './components/SpriteCatalog';
-
-function getInitialReducedMotion(): boolean {
-  if (typeof window === 'undefined' || !window.matchMedia) return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+import { HomeStudioSection } from './sections/HomeStudioSection';
+import { ApuntesSection } from './sections/ApuntesSection';
+import { ResenasSection } from './sections/ResenasSection';
+import { VideosSection } from './sections/VideosSection';
+import { QuotesEditorialSection } from './sections/QuotesEditorialSection';
+import { EspacioTemporalSection } from './sections/EspacioTemporalSection';
 
 export default function App() {
   const {
-    hue,
-    saturation,
-    lightness,
+    prefs,
     theme,
     setHueSaturation,
     setLightness,
     resetToMacGray,
+    setFilter,
+    setPixelScale,
+    setSpeedLevel,
+    setDensityLevel,
+    togglePlay,
+    shuffleSeed,
   } = useTheme();
 
-  // Persistent local storage states
+  // Persistent visitor nickname
   const [nickname, setNickname] = useLocalStorage<string>(
     STORAGE_KEYS.NICKNAME,
     ''
   );
-  const [mood, setMood] = useLocalStorage<string>(
-    STORAGE_KEYS.MOOD,
-    DEFAULT_MOOD
-  );
-  const [notes, setNotes] = useLocalStorage<NoteItem[]>(
-    STORAGE_KEYS.NOTES,
-    INITIAL_NOTES
-  );
-  const [books, setBooks] = useLocalStorage<BookItem[]>(
-    STORAGE_KEYS.BOOKS,
-    INITIAL_BOOKS
-  );
-  const [quotes, setQuotes] = useLocalStorage<QuoteItem[]>(
-    STORAGE_KEYS.QUOTES,
-    INITIAL_QUOTES
-  );
-  const [guestbook, setGuestbook] = useLocalStorage<GuestbookEntry[]>(
-    STORAGE_KEYS.GUESTBOOK,
-    INITIAL_GUESTBOOK_ENTRIES
-  );
 
-  // Navigation & Background Canvas States
+  // Active section navigation state
   const [activeSection, setActiveSection] = useState<SectionKey>('home');
-  const [filter, setFilter] = useState<MotifFilter>('all');
-  const [pixelScale, setPixelScale] = useState<number>(3);
-  const [speedLevel, setSpeedLevel] = useState<number>(() =>
-    getInitialReducedMotion() ? 0 : 1
-  );
-  const [densityLevel, setDensityLevel] = useState<number>(2);
-  const [isPlaying, setIsPlaying] = useState<boolean>(
-    () => !getInitialReducedMotion()
-  );
-  const [seed, setSeed] = useState<number>(1984);
 
   // Toast feedback state
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -100,7 +55,7 @@ export default function App() {
     }
     toastTimerRef.current = setTimeout(() => {
       setToastMessage(null);
-    }, 2000);
+    }, 2200);
   }, []);
 
   useEffect(() => {
@@ -111,31 +66,22 @@ export default function App() {
     };
   }, []);
 
-  // Play / Pause & Speed Handlers
-  const handleTogglePlay = useCallback(() => {
-    if (speedLevel === 0) {
-      setSpeedLevel(1);
-      setIsPlaying(true);
-    } else {
-      setIsPlaying((prev) => !prev);
+  const handleNavigateSection = useCallback((section: SectionKey) => {
+    setActiveSection(section);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [speedLevel]);
-
-  const handleSpeedChange = useCallback((newLevel: number) => {
-    setSpeedLevel(newLevel);
-    setIsPlaying(newLevel > 0);
   }, []);
 
   const handleResetMacGray = useCallback(() => {
     resetToMacGray();
-    showToast('Restaurado a Gris Mac');
+    showToast('Paleta restaurada a Gris Mac');
   }, [resetToMacGray, showToast]);
 
-  // Content Section Handlers
   const handleSaveNickname = useCallback(
     (name: string) => {
       setNickname(name);
-      showToast(`¡Bienvenido, ${name}!`);
+      showToast(`¡Hola, ${name}! Tu nombre quedó guardado.`);
     },
     [setNickname, showToast]
   );
@@ -144,128 +90,49 @@ export default function App() {
     setNickname('');
   }, [setNickname]);
 
-  const handleUpdateMood = useCallback(
-    (newMood: string) => {
-      setMood(newMood);
-      showToast('Mood actualizado');
-    },
-    [setMood, showToast]
-  );
-
-  const handleCardFilterSelect = useCallback(
-    (selectedFilter: MotifFilter) => {
+  const handleSelectFilter = useCallback(
+    (selectedFilter: MotifFilter, label?: string) => {
       setFilter(selectedFilter);
-      showToast('Filtro de tapete actualizado');
+      showToast(
+        label
+          ? `Motivo del tapete: ${label}`
+          : 'Motivo del tapete actualizado'
+      );
     },
-    [showToast]
+    [setFilter, showToast]
   );
 
   const handleShuffleGrid = useCallback(() => {
-    setSeed(Math.floor(Math.random() * 100000));
-    showToast('Tapete reordenado');
-  }, [showToast]);
+    shuffleSeed();
+    showToast('Tapete de fondo reordenado');
+  }, [shuffleSeed, showToast]);
 
-  const handleInspectSprites = useCallback(() => {
-    const el = document.getElementById('sprite-catalog');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, []);
-
-  const handleAddNote = useCallback(
-    (text: string) => {
-      setNotes((prev) => [{ date: 'Ahora', text }, ...prev]);
-      showToast('Nota guardada');
-    },
-    [setNotes, showToast]
-  );
-
-  const handleAddBook = useCallback(
-    (title: string, author: string) => {
-      setBooks((prev) => [
-        { title, author, status: 'Leyendo', progress: 10 },
-        ...prev,
-      ]);
-      showToast('Libro añadido a tu biblioteca');
-    },
-    [setBooks, showToast]
-  );
-
-  const handleAdjustBookProgress = useCallback(
-    (index: number, delta: number) => {
-      setBooks((prev) =>
-        prev.map((book, idx) => {
-          if (idx !== index) return book;
-          const nextProgress = Math.max(0, Math.min(100, book.progress + delta));
-          const nextStatus =
-            nextProgress >= 100
-              ? 'Terminado'
-              : nextProgress > 0
-                ? 'Leyendo'
-                : 'Pendiente';
-          return {
-            ...book,
-            progress: nextProgress,
-            status: nextStatus,
-          };
-        })
-      );
-    },
-    [setBooks]
-  );
-
-  const handleAddQuote = useCallback(
-    (text: string, author: string) => {
-      setQuotes((prev) => [{ text, author }, ...prev]);
-      showToast('Quote guardada');
-    },
-    [setQuotes, showToast]
-  );
-
-  const handleAddGuestbookEntry = useCallback(
-    (name: string, stamp: MainSpriteKey, msg: string) => {
-      setGuestbook((prev) => [
-        { name, stamp, date: 'Ahora', msg },
-        ...prev,
-      ]);
-      showToast('¡Firma añadida al Libro de Visitas!');
-    },
-    [setGuestbook, showToast]
-  );
-
-  const handleCatalogSelectCategory = useCallback(
-    (category: MotifFilter, label: string) => {
-      setFilter(category);
-      showToast(`Mostrando categoría: ${label}`);
-    },
-    [showToast]
-  );
-
-  const isMoving = isPlaying && speedLevel > 0;
+  const isMoving = prefs.isPlaying && prefs.speedLevel > 0;
+  const activeMeta = SECTION_META[activeSection] || SECTION_META.home;
 
   return (
     <div className="min-h-screen flex flex-col">
       {/* Dynamic Macintosh Pixel Carpet Background Canvas */}
       <MacintoshBackground
         theme={theme}
-        filter={filter}
-        pixelScale={pixelScale}
-        speedLevel={speedLevel}
-        densityLevel={densityLevel}
-        isPlaying={isPlaying}
-        seed={seed}
+        filter={prefs.filter}
+        pixelScale={prefs.pixelScale}
+        speedLevel={prefs.speedLevel}
+        densityLevel={prefs.densityLevel}
+        isPlaying={prefs.isPlaying}
+        seed={prefs.seed}
       />
 
       {/* Top Classic Mac OS Menu Bar */}
       <MenuBar
         activeSection={activeSection}
-        onSelectSection={setActiveSection}
+        onSelectSection={handleNavigateSection}
         isMoving={isMoving}
-        onTogglePlay={handleTogglePlay}
+        onTogglePlay={togglePlay}
       />
 
       {/* Main Content Container over the Dynamic Carpet */}
-      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col gap-6">
+      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-9 flex flex-col gap-5">
         {/* Persistent Welcome Bar with Nickname */}
         <WelcomeBar
           nickname={nickname}
@@ -274,92 +141,105 @@ export default function App() {
           theme={theme}
         />
 
-        {/* Mobile Subsections Navigation */}
+        {/* Mobile / Tablet Subsections Navigation */}
         <MobileNavBar
           activeSection={activeSection}
-          onSelectSection={setActiveSection}
+          onSelectSection={handleNavigateSection}
         />
 
-        {/* Primary Grid: Content Window (left) + Sidebar Panels (right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <MacWindow
-            as="section"
-            size="md"
-            title={SECTION_TITLES[activeSection] || 'Home.md'}
-            titleId="window-title-label"
-            className="lg:col-span-8"
-          >
-            <HomeSection
-              hidden={activeSection !== 'home'}
-              books={books}
-              mood={mood}
-              onUpdateMood={handleUpdateMood}
-              onSelectFilter={handleCardFilterSelect}
-              onShuffleGrid={handleShuffleGrid}
-              onInspectSprites={handleInspectSprites}
-              theme={theme}
-            />
-
-            <NotesSection
-              hidden={activeSection !== 'notas'}
-              notes={notes}
-              onAddNote={handleAddNote}
-            />
-
-            <BooksSection
-              hidden={activeSection !== 'libros'}
-              books={books}
-              onAddBook={handleAddBook}
-              onAdjustProgress={handleAdjustBookProgress}
-            />
-
-            <QuotesSection
-              hidden={activeSection !== 'quotes'}
-              quotes={quotes}
-              nickname={nickname}
-              onAddQuote={handleAddQuote}
-              onShowToast={showToast}
-            />
-
-            <GuestbookSection
-              hidden={activeSection !== 'visitas'}
-              entries={guestbook}
-              nickname={nickname}
-              onAddEntry={handleAddGuestbookEntry}
-              theme={theme}
-            />
-          </MacWindow>
-
-          {/* Right Sidebar Column: Ambient Audio Player + Control Panel */}
-          <div className="lg:col-span-4 flex flex-col gap-6">
-            <MacAudioWidget onShowToast={showToast} />
-
-            <ControlPanelWidget
-              hue={hue}
-              saturation={saturation}
-              lightness={lightness}
-              theme={theme}
-              onChangeHueSaturation={setHueSaturation}
-              onChangeLightness={setLightness}
-              onResetMacGray={handleResetMacGray}
-              filter={filter}
-              onChangeFilter={setFilter}
-              speedLevel={speedLevel}
-              onChangeSpeed={handleSpeedChange}
-              pixelScale={pixelScale}
-              onChangePixelScale={setPixelScale}
-              densityLevel={densityLevel}
-              onChangeDensity={setDensityLevel}
-            />
+        {/* Quick Status / Return-to-Studio Strip when browsing Blog Sections */}
+        {activeSection !== 'home' && (
+          <div className="mac-window px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono-mac text-xs">
+            <div className="flex items-center gap-2">
+              <span className="px-2 py-0.5 border rounded font-bold text-[10px] uppercase border-[var(--mac-border)] bg-[var(--mac-surface-alt)]">
+                Sección activa
+              </span>
+              <strong>{activeMeta.label}</strong>
+              <span className="hidden sm:inline opacity-75">
+                — {activeMeta.subtitle}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleNavigateSection('home')}
+              className="mac-btn px-2.5 py-1 text-[11px] font-semibold"
+            >
+              ⚙ Customizar colores y fondo (Home)
+            </button>
           </div>
-        </div>
+        )}
 
-        {/* Bottom Window: 16x16 Pixel Sprite Catalog */}
-        <SpriteCatalog
-          theme={theme}
-          toastMessage={toastMessage}
-          onSelectCategory={handleCatalogSelectCategory}
-        />
+        {/* Primary Classic Macintosh Application Window */}
+        <MacWindow
+          as="section"
+          size="md"
+          title={activeMeta.windowTitle}
+          titleId="window-title-label"
+          className="w-full"
+        >
+          <HomeStudioSection
+            hidden={activeSection !== 'home'}
+            prefs={prefs}
+            theme={theme}
+            onChangeHueSaturation={setHueSaturation}
+            onChangeLightness={setLightness}
+            onResetMacGray={handleResetMacGray}
+            onChangeFilter={handleSelectFilter}
+            onChangeSpeed={setSpeedLevel}
+            onChangePixelScale={setPixelScale}
+            onChangeDensity={setDensityLevel}
+            onShuffleGrid={handleShuffleGrid}
+            onNavigateSection={handleNavigateSection}
+          />
+
+          <ApuntesSection
+            hidden={activeSection !== 'apuntes'}
+            theme={theme}
+          />
+
+          <ResenasSection
+            hidden={activeSection !== 'resenas'}
+            theme={theme}
+          />
+
+          <VideosSection
+            hidden={activeSection !== 'videos'}
+            theme={theme}
+          />
+
+          <QuotesEditorialSection
+            hidden={activeSection !== 'quotes'}
+            onShowToast={showToast}
+          />
+
+          <EspacioTemporalSection
+            hidden={activeSection !== 'espacio'}
+            nickname={nickname}
+            theme={theme}
+            onShowToast={showToast}
+          />
+        </MacWindow>
+
+        {/* Retro Footer Status Bar with Live Toast Indicator */}
+        <footer className="mac-window px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono-mac text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-pixel text-[11px]">ANTENA.OS</span>
+            <span className="opacity-75">
+              • Paleta activa:{' '}
+              {`HSL(${Math.round(prefs.hue)}°, ${Math.round(prefs.saturation)}%, ${Math.round(prefs.lightness)}%)`}
+            </span>
+          </div>
+          <div className="flex items-center gap-3">
+            <span
+              id="status-toast"
+              className={`font-mono-mac text-xs font-semibold px-2.5 py-0.5 rounded border transition-opacity duration-200 border-[var(--mac-border)] bg-[var(--mac-surface-alt)] ${
+                toastMessage ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
+              {toastMessage || 'Listo'}
+            </span>
+          </div>
+        </footer>
       </main>
     </div>
   );
