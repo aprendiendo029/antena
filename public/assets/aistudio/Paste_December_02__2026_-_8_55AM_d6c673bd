@@ -1,0 +1,2023 @@
+
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Macintosh Bosquejo — Parques y Mascotas</title>
+  <!-- Tailwind CSS para maquetación responsiva -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuentes: Inter para lectura limpia + Silkscreen/IBM Plex Mono para acentos retro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Variables CSS dinámicas para cambiar la paleta monocromática en tiempo real */
+    :root {
+      --mac-bg: #d8d8d3;
+      --mac-surface: #f5f5f2;
+      --mac-surface-alt: #e8e8e3;
+      --mac-ink: #1a1a18;
+      --mac-muted: #5c5c57;
+      --mac-border: #1a1a18;
+      --mac-shadow: #1a1a18;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--mac-ink);
+      background-color: var(--mac-bg);
+      overflow-x: hidden;
+    }
+
+    .font-pixel {
+      font-family: 'Silkscreen', 'IBM Plex Mono', monospace;
+    }
+
+    .font-mono-mac {
+      font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Lienzo de fondo fijo y nítido para pixel art */
+    #mac-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Estilo de ventanas Macintosh clásico: bordes sólidos y sombra dura */
+    .mac-window {
+      background-color: var(--mac-surface);
+      border: 2px solid var(--mac-border);
+      box-shadow: 5px 5px 0px var(--mac-shadow);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    /* Barra de título clásica con líneas horizontales */
+    .mac-titlebar {
+      background: repeating-linear-gradient(
+        to bottom,
+        var(--mac-surface) 0px,
+        var(--mac-surface) 2px,
+        var(--mac-border) 2px,
+        var(--mac-border) 3px
+      );
+      border-bottom: 2px solid var(--mac-border);
+    }
+
+    .mac-title-pill {
+      background-color: var(--mac-surface);
+      color: var(--mac-ink);
+    }
+
+    /* Botones estilo System 7 */
+    .mac-btn {
+      background-color: var(--mac-surface);
+      color: var(--mac-ink);
+      border: 2px solid var(--mac-border);
+      box-shadow: 2px 2px 0px var(--mac-shadow);
+      border-radius: 6px;
+      transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+      cursor: pointer;
+    }
+
+    .mac-btn:hover {
+      background-color: var(--mac-surface-alt);
+    }
+
+    .mac-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--mac-shadow);
+    }
+
+    .mac-btn-primary {
+      background-color: var(--mac-ink);
+      color: var(--mac-surface);
+      border: 2px solid var(--mac-border);
+      box-shadow: 2px 2px 0px var(--mac-muted);
+      border-radius: 6px;
+      transition: transform 80ms ease, box-shadow 80ms ease, opacity 120ms ease;
+      cursor: pointer;
+    }
+
+    .mac-btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .mac-btn-primary:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--mac-muted);
+    }
+
+    .mac-chip-active {
+      background-color: var(--mac-ink);
+      color: var(--mac-surface);
+    }
+
+    /* Patrón de tramado (dithering) sutil para separadores o cajas de vista previa */
+    .mac-dither-box {
+      background-image: radial-gradient(var(--mac-muted) 1px, transparent 0);
+      background-size: 4px 4px;
+    }
+
+    /* Rueda de color interactiva */
+    #color-wheel {
+      touch-action: none;
+      cursor: crosshair;
+      border: 2px solid var(--mac-border);
+      box-shadow: 3px 3px 0px var(--mac-shadow);
+      border-radius: 9999px;
+    }
+
+    /* Barra de progreso pixelada para libros y Pomodoro */
+    .mac-progress-track {
+      height: 12px;
+      border: 2px solid var(--mac-border);
+      background-color: var(--mac-surface);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .mac-progress-fill {
+      height: 100%;
+      background-color: var(--mac-ink);
+      transition: width 180ms ease;
+    }
+
+    /* Respeto por preferencias de movimiento reducido */
+    @media (prefers-reduced-motion: reduce) {
+      .motion-note {
+        display: inline-block;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Fondo dinámico en Canvas: Tapete pixelado Macintosh -->
+  <canvas id="mac-canvas" aria-hidden="true"></canvas>
+
+  <!-- Barra de menú superior estilo Mac OS clásico -->
+  <header class="sticky top-0 z-30 w-full border-b-2" style="background-color: var(--mac-surface); border-color: var(--mac-border);">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-11 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 sm:gap-5 min-w-0">
+        <!-- Ícono pixelado de inicio -->
+        <div class="flex items-center gap-2 shrink-0">
+          <svg width="18" height="18" viewBox="0 0 16 16" shape-rendering="crispEdges" class="shrink-0" aria-hidden="true">
+            <rect x="2" y="1" width="12" height="14" fill="none" stroke="currentColor" stroke-width="2" />
+            <rect x="4" y="3" width="8" height="6" fill="currentColor" />
+            <rect x="5" y="4" width="6" height="4" fill="var(--mac-surface)" />
+            <rect x="5" y="11" width="3" height="1" fill="currentColor" />
+            <rect x="10" y="11" width="2" height="1" fill="currentColor" />
+          </svg>
+          <span class="font-pixel text-xs sm:text-sm tracking-tight truncate">ANTENA.OS</span>
+        </div>
+
+        <!-- Navegación principal de subsecciones -->
+        <nav class="hidden md:flex items-center gap-4 text-xs font-mono-mac font-medium" aria-label="Subsecciones">
+          <button type="button" data-section="home" class="section-nav underline underline-offset-4 font-bold cursor-pointer">Home</button>
+          <button type="button" data-section="notas" class="section-nav opacity-70 hover:opacity-100 cursor-pointer">Notas</button>
+          <button type="button" data-section="libros" class="section-nav opacity-70 hover:opacity-100 cursor-pointer">Libros</button>
+          <button type="button" data-section="quotes" class="section-nav opacity-70 hover:opacity-100 cursor-pointer">Quotes</button>
+          <button type="button" data-section="visitas" class="section-nav opacity-70 hover:opacity-100 cursor-pointer">Visitas</button>
+        </nav>
+      </div>
+
+      <!-- Controles rápidos en barra de estado -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0 font-mono-mac text-xs">
+        <button id="toggle-play-btn" type="button" class="mac-btn px-2.5 py-1 text-[11px] font-semibold flex items-center gap-1.5" aria-label="Pausar o reanudar fondo">
+          <span id="play-indicator" class="inline-block w-2 h-2 rounded-full bg-current"></span>
+          <span id="play-label">En movimiento</span>
+        </button>
+        <span id="mac-clock" class="hidden sm:inline-block font-semibold px-2 py-1 border rounded" style="border-color: var(--mac-border);">12:00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal sobre el tapete dinámico -->
+  <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col gap-6">
+
+    <!-- Espacio de Bienvenida Persistente con Nickname -->
+    <section id="welcome-bar" class="mac-window px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <!-- Estado sin nickname -->
+      <form id="nickname-form" class="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <canvas class="sprite-preview w-7 h-7 shrink-0" data-sprite="macPencil" width="28" height="28"></canvas>
+          <p class="font-mono-mac text-xs sm:text-sm leading-snug">
+            <strong>¡Hola!</strong> Escribe tu nickname para saludarte mientras navegas:
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <input id="nickname-input" type="text" maxlength="24" placeholder="Tu nickname..." class="w-40 sm:w-44 px-2.5 py-1.5 text-xs font-mono-mac border-2 rounded-md outline-none" style="border-color: var(--mac-border); background-color: var(--mac-surface-alt); color: var(--mac-ink);" required />
+          <button type="submit" class="mac-btn-primary px-3 py-1.5 text-xs font-mono-mac font-semibold">
+            Entrar
+          </button>
+        </div>
+      </form>
+
+      <!-- Estado con nickname guardado -->
+      <div id="nickname-greeting" class="hidden w-full flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <canvas class="sprite-preview w-7 h-7 shrink-0" data-sprite="macCat" width="28" height="28"></canvas>
+          <p class="font-mono-mac text-xs sm:text-sm">
+            <span id="greeting-time-prefix">Hola</span>, <strong id="nickname-display" class="underline underline-offset-4">Visitante</strong> — qué gusto verte en este jardín digital.
+          </p>
+        </div>
+        <button id="btn-edit-nickname" type="button" class="mac-btn px-2.5 py-1 text-[11px] font-mono-mac font-semibold">
+          Cambiar nickname
+        </button>
+      </div>
+    </section>
+
+    <!-- Navegación móvil de subsecciones -->
+    <nav class="md:hidden mac-window p-2 grid grid-cols-5 gap-1 font-mono-mac text-[11px]" aria-label="Subsecciones móvil">
+      <button type="button" data-section="home" class="section-nav-mobile mac-btn mac-chip-active py-2 text-center font-semibold">Home</button>
+      <button type="button" data-section="notas" class="section-nav-mobile mac-btn py-2 text-center font-semibold">Notas</button>
+      <button type="button" data-section="libros" class="section-nav-mobile mac-btn py-2 text-center font-semibold">Libros</button>
+      <button type="button" data-section="quotes" class="section-nav-mobile mac-btn py-2 text-center font-semibold">Quotes</button>
+      <button type="button" data-section="visitas" class="section-nav-mobile mac-btn py-2 text-center font-semibold">Visitas</button>
+    </nav>
+
+    <!-- Grid principal: Ventana de Contenido (izquierda) + Paneles Laterales (derecha) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Ventana Principal: Subsecciones (Home, Notas, Libros, Quotes, Visitas) -->
+      <section class="mac-window lg:col-span-8">
+        <!-- Barra de título estilo Macintosh -->
+        <div class="mac-titlebar px-3 py-1.5 flex items-center justify-between">
+          <div class="w-4 h-4 border-2 rounded-sm shrink-0" style="background-color: var(--mac-surface); border-color: var(--mac-border);" aria-hidden="true"></div>
+          <span id="window-title-label" class="mac-title-pill px-3 py-0.5 text-xs font-mono-mac font-bold tracking-wide rounded-sm">
+            Home.md
+          </span>
+          <div class="w-4 h-4 shrink-0" aria-hidden="true"></div>
+        </div>
+
+        <!-- SUBSECCIÓN 1: HOME -->
+        <div id="section-home" class="section-panel p-5 sm:p-8 flex flex-col gap-6">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono-mac text-[11px] uppercase tracking-wider px-2.5 py-1 border rounded-md font-semibold" style="border-color: var(--mac-border); background-color: var(--mac-surface-alt);">
+              Estética Macintosh 1-Bit
+            </span>
+            <span class="font-mono-mac text-[11px] opacity-75">
+              Tapete dinámico • 16×16 px
+            </span>
+          </div>
+
+          <div class="space-y-3">
+            <h1 class="font-pixel text-2xl sm:text-4xl leading-snug tracking-tight">
+              Parques verdes, paseos y mascotas.
+            </h1>
+            <p class="text-sm sm:text-base leading-relaxed max-w-2xl" style="color: var(--mac-muted);">
+              Un blog y jardín digital con estética Macintosh clásica: reseñas de libros, videoblog, notas personales, quotes y un tapete pixelado en movimiento poblado por árboles, perros, gatos y pájaros.
+            </p>
+          </div>
+
+          <!-- ELEMENTO 1: Ventana de Estado "Ahora" (estilo Acerca de este Mac) -->
+          <div class="border-2 rounded-md overflow-hidden" style="border-color: var(--mac-border); background-color: var(--mac-surface-alt);">
+            <div class="px-3 py-1.5 border-b-2 flex items-center justify-between font-mono-mac text-[11px] font-bold" style="border-color: var(--mac-border); background-color: var(--mac-surface);">
+              <span>Acerca de Ahora — Estado del Blog</span>
+              <span class="opacity-70">Live</span>
+            </div>
+            <div class="p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono-mac">
+              <!-- Leyendo ahora (conectado a Libros) -->
+              <div class="p-3 border rounded-md flex flex-col justify-between gap-2" style="border-color: var(--mac-border); background-color: var(--mac-surface);">
+                <div class="space-y-1">
+                  <span class="text-[10px] uppercase font-bold opacity-70">Leyendo ahora</span>
+                  <p id="now-book-title" class="font-bold leading-snug">The Design of Everyday Things</p>
+                  <p id="now-book-author" class="text-[11px]" style="color: var(--mac-muted);">Don Norman</p>
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[10px]">
+                    <span>Progreso</span>
+                    <span id="now-book-pct">65%</span>
+                  </div>
+                  <div class="mac-progress-track">
+                    <div id="now-book-bar" class="mac-progress-fill" style="width: 65%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Último Videoblog -->
+              <div class="p-3 border rounded-md flex flex-col justify-between gap-2" style="border-color: var(--mac-border); background-color: var(--mac-surface);">
+                <div class="space-y-1.5">
+                  <span class="text-[10px] uppercase font-bold opacity-70">Último Videoblog</span>
+                  <div class="mac-dither-box border rounded p-2 flex items-center justify-between" style="border-color: var(--mac-border);">
+                    <canvas class="sprite-preview w-8 h-8" data-sprite="parkTree" width="32" height="32"></canvas>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 border rounded" style="border-color: var(--mac-border); background-color: var(--mac-surface);">08:42</span>
+                  </div>
+                  <p class="font-bold leading-snug">Caminata dominical y libros para leer en banca</p>
+                </div>
+                <button id="btn-toggle-vlog" type="button" class="mac-btn px-2.5 py-1 text-[11px] font-semibold w-full text-center">
+                  ▶ Ver resumen
+                </button>
+              </div>
+
+              <!-- Mood actual editable -->
+              <div class="p-3 border rounded-md flex flex-col justify-between gap-2" style="border-color: var(--mac-border); background-color: var(--mac-surface);">
+                <div class="space-y-1">
+                  <span class="text-[10px] uppercase font-bold opacity-70">En el parque / Mood</span>
+                  <p id="now-mood-text" class="leading-relaxed" style="color: var(--mac-ink);">
+                    Caminando con café y editando el videoblog del domingo.
+                  </p>
+                </div>
+                <form id="mood-form" class="flex gap-1.5">
+                  <input id="mood-input" type="text" maxlength="90" placeholder="Actualizar mood..." class="min-w-0 flex-1 px-2 py-1 text-[11px] border rounded outline-none" style="border-color: var(--mac-border); background-color: var(--mac-surface-alt); color: var(--mac-ink);" />
+                  <button type="submit" class="mac-btn px-2 py-1 text-[10px] font-bold shrink-0">OK</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Desplegable breve del último videoblog -->
+            <div id="vlog-drawer" class="hidden px-4 pb-4">
+              <div class="p-3 border-2 rounded-md text-xs font-mono-mac flex flex-col sm:flex-row sm:items-center justify-between gap-2" style="border-color: var(--mac-border); background-color: var(--mac-surface);">
+                <p style="color: var(--mac-muted);">
+                  <strong style="color: var(--mac-ink);">Ep. 14 — Parques y Lectura:</strong> Recorrido matutino grabando aves, reseña exprés de <em>Walden</em> y notas sobre diseño lento.
+                </p>
+                <button id="btn-close-vlog" type="button" class="mac-btn px-2 py-1 text-[10px] shrink-0">Cerrar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button id="btn-inspect-sprites" type="button" class="mac-btn-primary px-4 py-2.5 text-xs sm:text-sm font-mono-mac font-semibold">
+              Explorar catálogo de píxeles
+            </button>
+            <button id="btn-shuffle-grid" type="button" class="mac-btn px-4 py-2.5 text-xs sm:text-sm font-mono-mac font-semibold">
+              Reordenar tapete
+            </button>
+          </div>
+
+          <div class="border-t-2 pt-5" style="border-color: var(--mac-border);">
+            <p class="font-mono-mac text-xs font-bold uppercase tracking-wider mb-3">
+              Explora los elementos del tapete
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <article class="p-3.5 border-2 rounded-md flex flex-col gap-2 cursor-pointer transition-opacity hover:opacity-90" style="border-color: var(--mac-border); background-color: var(--mac-surface-alt);" data-card-filter="parks">
+                <div class="flex items-center justify-between">
+                  <span class="font-pixel text-xs">01. PARQUES</span>
+                  <canvas class="sprite-preview w-8 h-8" data-sprite="parkTree" width="32" height="32"></canvas>
+                </div>
+                <p class="text-xs leading-relaxed" style="color: var(--mac-muted);">
+                  Áreas verdes, senderos arbolados y bancas tranquilas para leer y descansar.
+                </p>
+              </article>
+
+              <article class="p-3.5 border-2 rounded-md flex flex-col gap-2 cursor-pointer transition-opacity hover:opacity-90" style="border-color: var(--mac-border); background-color: var(--mac-surface-alt);" data-card-filter="pets">
+                <div class="flex items-center justify-between">
+                  <span class="font-pixel text-xs">02. PERROS Y GATOS</span>
+                  <canvas class="sprite-preview w-8 h-8" data-sprite="macCat" width="32" height="32"></canvas>
+                </div>
+                <p class="text-xs leading-relaxed" style="color: var(--mac-muted);">
+                  Personajes pixelados de perros, gatos, huellas y paseos cotidianos.
+                </p>
+              </article>
+
+              <article class="p-3.5 border-2 rounded-md flex flex-col gap-2 cursor-pointer transition-opacity hover:opacity-90" style="border-color: var(--mac-border); background-color: var(--mac-surface-alt);" data-card-filter="birds">
+                <div class="flex items-center justify-between">
+                  <span class="font-pixel text-xs">03. PÁJAROS</span>
+                  <canvas class="sprite-preview w-8 h-8" data-sprite="macBird" width="32" height="32"></canvas>
+                </div>
+                <p class="text-xs leading-relaxed" style="color: var(--mac-muted);">
+                  Aves posadas en ramas y compañía al aire libre entre los árboles.
+                </p>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBSECCIÓN 2: NOTAS -->
+        <div id="section-notas" class="section-panel hidden p-5 sm:p-8 flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-pixel text-xl sm:text-2xl">Notas</h2>
+              <p class="text-xs sm:text-sm mt-1" style="color: var(--mac-muted);">
+                Apuntes breves, bitácora de paseos e ideas rápidas.
+              </p>
+            </div>
+            <span class="font-mono-mac text-xs px-2.5 py-1 border rounded-md" style="border-color: var(--mac-border); background-color: var(--mac-surface-alt);">
+              <span id="notes-count">3</span> entradas
+            </span>
+          </div>
+
+          <!-- Formulario rápido para agregar una nota -->
+          <form id="note-form" class="flex flex-col sm:flex-row gap-2">
+            <input id="note-input" type="text" placeholder="Escribe una nueva nota corta..." class="flex-1 px-3 py-2 text-xs sm:text-sm font-mono-mac border-2 rounded-md outline-none" style="border-color: var(--mac-border); background-color: var(--mac-surface); color: var(--mac-ink);" required />
+            <button type="submit" class="mac-btn-primary px-4 py-2 text-xs font-mono-mac font-semibold shrink-0">
+              + Guardar nota
+            </button>
+          </form>
+
+          <div id="notes-list" class="flex flex-col gap-3">
+            <!-- Generado dinámicamente -->
+          </div>
+        </div>
+
+        <!-- SUBSECCIÓN 3: LIBROS -->
+        <div id="section-libros" class="section-panel hidden p-5 sm:p-8 flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-pixel text-xl sm:text-2xl">Libros</h2>
+              <p class="text-xs sm:text-sm mt-1" style="color: var(--mac-muted);">
+                Base de datos de progreso de lectura (se sincroniza con el estado "Ahora" del Home).
+              </p>
+            </div>
+            <span class="font-mono-mac text-xs px-2.5 py-1 border rounded-md" style="border-color: var(--mac-border); background-color: var(--mac-surface-alt);">
+              <span id="books-count">4</span> libros
+            </span>
+          </div>
+
+          <!-- Formulario para agregar un libro -->
+          <form id="book-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="book-title-input" type="text" placeholder="Título del libro..." class="sm:col-span-5 px-3 py-2 text-xs font-mono-mac border-2 rounded-md outline-none" style="border-color: var(--mac-border); background-color: var(--mac-surface); color: var(--mac-ink);" required />
+            <input id="book-author-input" type="text" placeholder="Autor..." class="sm:col-span-4 px-3 py-2 text-xs font-mono-mac border-2 rounded-md outline-none" style="border-color: var(--mac-border); background-color: var(--mac-surface); color: var(--mac-ink);" required />
+            <button type="submit" class="sm:col-span-3 mac-btn-primary px-3 py-2 text-xs font-mono-mac font-semibold">
+              + Añadir libro
+            </button>
+          </form>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="books-list">
+            <!-- Generado dinámicamente con control de progreso -->
+          </div>
+        </div>
+
+        <!-- SUBSECCIÓN 4: QUOTES -->
+        <div id="section-quotes" class="section-panel hidden p-5 sm:p-8 flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-pixel text-xl sm:text-2xl">Quotes</h2>
+              <p class="text-xs sm:text-sm mt-1" style="color: var(--mac-muted);">
+                Colección de frases favoritas. Añade las tuyas y guárdalas aquí.
+              </p>
+            </div>
+            <button id="btn-next-quote" type="button" class="mac-btn px-3 py-1.5 text-xs font-mono-mac font-semibold">
+              Siguiente frase
+            </button>
+          </div>
+
+          <blockquote class="p-6 border-2 rounded-md space-y-4" style="border-color: var(--mac-border); background-color: var(--mac-surface-alt);">
+            <p id="quote-text" class="font-mono-mac text-base sm:text-lg leading-relaxed font-medium">
+              “La simplicidad es la máxima sofisticación.”
+            </p>
+            <footer class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--mac-border);">
+              <cite id="quote-author" class="font-mono-mac text-xs font-bold not-italic">— Leonardo da Vinci</cite>
+              <button id="btn-copy-quote" type="button" class="mac-btn px-2.5 py-1 text-[11px] font-mono-mac font-semibold">
+                Copiar quote
+              </button>
+            </footer>
+          </blockquote>
+
+          <!-- Formulario para agregar una quote propia -->
+          <form id="quote-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="quote-text-input" type="text" placeholder="Escribe tu frase favorita..." class="sm:col-span-6 px-3 py-2 text-xs font-mono-mac border-2 rounded-md outline-none" style="border-color: var(--mac-border); background-color: var(--mac-surface); color: var(--mac-ink);" required />
+            <input id="quote-author-input" type="text" placeholder="Autor (opcional)..." class="sm:col-span-3 px-3 py-2 text-xs font-mono-mac border-2 rounded-md outline-none" style="border-color: var(--mac-border); background-color: var(--mac-surface); color: var(--mac-ink);" />
+            <button type="submit" class="sm:col-span-3 mac-btn-primary px-3 py-2 text-xs font-mono-mac font-semibold">
+              + Guardar quote
+            </button>
+          </form>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="quotes-grid">
+            <!-- Lista de quotes generada dinámicamente -->
+          </div>
+        </div>
+
+        <!-- SUBSECCIÓN 5: ELEMENTO 3 — LIBRO DE VISITAS PIXELADO (GUESTBOOK) -->
+        <div id="section-visitas" class="section-panel hidden p-5 sm:p-8 flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-pixel text-xl sm:text-2xl">Libro de Visitas</h2>
+              <p class="text-xs sm:text-sm mt-1" style="color: var(--mac-muted);">
+                Deja un saludo, recomienda un libro o comenta el último videoblog con un sello pixelado.
+              </p>
+            </div>
+            <span class="font-mono-mac text-xs px-2.5 py-1 border rounded-md" style="border-color: var(--mac-border); background-color: var(--mac-surface-alt);">
+              <span id="guestbook-count">3</span> firmas
+            </span>
+          </div>
+
+          <form id="guestbook-form" class="p-4 border-2 rounded-md flex flex-col gap-3" style="border-color: var(--mac-border); background-color: var(--mac-surface-alt);">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input id="gb-name-input" type="text" maxlength="24" placeholder="Tu nombre o nickname..." class="sm:col-span-4 px-3 py-2 text-xs font-mono-mac border-2 rounded-md outline-none" style="border-color: var(--mac-border); background-color: var(--mac-surface); color: var(--mac-ink);" required />
+              <input id="gb-msg-input" type="text" maxlength="160" placeholder="Deja un saludo o recomienda un libro..." class="sm:col-span-8 px-3 py-2 text-xs font-mono-mac border-2 rounded-md outline-none" style="border-color: var(--mac-border); background-color: var(--mac-surface); color: var(--mac-ink);" required />
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono-mac text-[11px] font-bold">Elige tu sello:</span>
+                <div id="gb-stamp-picker" class="flex items-center gap-1.5">
+                  <!-- Botones de sellos pixelados generados en JS -->
+                </div>
+              </div>
+              <button type="submit" class="mac-btn-primary px-4 py-2 text-xs font-mono-mac font-semibold">
+                Firmar libro
+              </button>
+            </div>
+          </form>
+
+          <div id="guestbook-list" class="flex flex-col gap-3">
+            <!-- Firmas generadas dinámicamente -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Columna Lateral Derecha: Reproductor Ambiental + Panel de Control -->
+      <div class="lg:col-span-4 flex flex-col gap-6">
+
+        <!-- ELEMENTO 2: Reproductor Ambiental "Mac Audio" + Temporizador Pomodoro -->
+        <aside class="mac-window">
+          <div class="mac-titlebar px-3 py-1.5 flex items-center justify-between">
+            <div class="w-3.5 h-3.5 border-2 rounded-sm shrink-0" style="background-color: var(--mac-surface); border-color: var(--mac-border);" aria-hidden="true"></div>
+            <span class="mac-title-pill px-2.5 py-0.5 text-xs font-mono-mac font-bold rounded-sm">
+              Mac_Audio.app
+            </span>
+            <div class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></div>
+          </div>
+
+          <div class="p-4 flex flex-col gap-4 text-xs font-mono-mac">
+            <!-- Paisaje sonoro -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold uppercase tracking-wider">Ambiente de lectura</span>
+                <span id="audio-status-label" class="text-[11px] opacity-75">Silencio</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5" id="ambient-buttons">
+                <button type="button" data-sound="off" class="mac-btn mac-chip-active py-1.5 text-[11px] text-center">Off</button>
+                <button type="button" data-sound="breeze" class="mac-btn py-1.5 text-[11px] text-center">Brisa</button>
+                <button type="button" data-sound="rain" class="mac-btn py-1.5 text-[11px] text-center">Lluvia</button>
+                <button type="button" data-sound="birds" class="mac-btn py-1.5 text-[11px] text-center">Pájaros</button>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <span class="text-[10px] uppercase opacity-75">Vol</span>
+                <input id="audio-volume" type="range" min="0" max="100" value="35" class="flex-1 accent-current cursor-pointer" aria-label="Volumen ambiental" />
+              </div>
+            </div>
+
+            <!-- Temporizador Pomodoro de lectura -->
+            <div class="border-t-2 pt-3 space-y-2.5" style="border-color: var(--mac-border);">
+              <div class="flex items-center justify-between">
+                <span class="font-bold uppercase tracking-wider">Pomodoro Lectura</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-pomo-min="25" class="pomo-preset mac-btn mac-chip-active px-1.5 py-0.5 text-[10px]">25m</button>
+                  <button type="button" data-pomo-min="15" class="pomo-preset mac-btn px-1.5 py-0.5 text-[10px]">15m</button>
+                  <button type="button" data-pomo-min="5" class="pomo-preset mac-btn px-1.5 py-0.5 text-[10px]">5m</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 px-3 py-2 border-2 rounded-md" style="border-color: var(--mac-border); background-color: var(--mac-surface-alt);">
+                <span id="pomo-display" class="font-pixel text-lg tracking-wider">25:00</span>
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-pomo-toggle" type="button" class="mac-btn-primary px-2.5 py-1 text-[11px] font-semibold">Iniciar</button>
+                  <button id="btn-pomo-reset" type="button" class="mac-btn px-2 py-1 text-[11px]">↺</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Panel de Control del Fondo (Estilo "Control Panel" de Mac) -->
+        <aside class="mac-window">
+          <div class="mac-titlebar px-3 py-1.5 flex items-center justify-between">
+            <div class="w-3.5 h-3.5 border-2 rounded-sm shrink-0" style="background-color: var(--mac-surface); border-color: var(--mac-border);" aria-hidden="true"></div>
+            <span class="mac-title-pill px-2.5 py-0.5 text-xs font-mono-mac font-bold rounded-sm">
+              Panel_de_Control
+            </span>
+            <div class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></div>
+          </div>
+
+          <div class="p-4 flex flex-col gap-5 text-xs font-mono-mac">
+            <!-- Rueda de espectro completo de colores -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold uppercase tracking-wider">Espectro de color</span>
+                <button id="btn-reset-mac-gray" type="button" class="mac-btn px-2 py-0.5 text-[10px]">Gris Mac</button>
+              </div>
+              <div class="flex flex-col items-center gap-2.5">
+                <canvas id="color-wheel" width="156" height="156" aria-label="Rueda de espectro de colores"></canvas>
+                <span id="color-hsl-label" class="text-[11px] opacity-80">HSL(60°, 8%, 84%)</span>
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between">
+                  <label for="lightness-slider" class="font-bold">Luminosidad</label>
+                  <span id="lightness-value">84%</span>
+                </div>
+                <input id="lightness-slider" type="range" min="16" max="88" value="84" class="w-full accent-current cursor-pointer" />
+              </div>
+            </div>
+
+            <!-- Filtro de motivos del tapete -->
+            <div class="border-t-2 pt-3 space-y-2" style="border-color: var(--mac-border);">
+              <span class="font-bold uppercase tracking-wider block">Motivos del tapete</span>
+              <div class="grid grid-cols-2 gap-1.5" id="motif-buttons">
+                <button type="button" data-filter="all" class="mac-btn mac-chip-active py-1.5 text-[11px] text-center">Todos</button>
+                <button type="button" data-filter="parks" class="mac-btn py-1.5 text-[11px] text-center">Parques</button>
+                <button type="button" data-filter="pets" class="mac-btn py-1.5 text-[11px] text-center">Perros/Gatos</button>
+                <button type="button" data-filter="birds" class="mac-btn py-1.5 text-[11px] text-center">Pájaros</button>
+              </div>
+            </div>
+
+            <!-- Controles de animación y escala -->
+            <div class="border-t-2 pt-3 space-y-3" style="border-color: var(--mac-border);">
+              <div class="space-y-1">
+                <div class="flex items-center justify-between">
+                  <label for="speed-slider" class="font-bold">Velocidad</label>
+                  <span id="speed-value">Suave</span>
+                </div>
+                <input id="speed-slider" type="range" min="0" max="4" value="1" class="w-full accent-current cursor-pointer" />
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex items-center justify-between">
+                  <label for="scale-slider" class="font-bold">Escala de píxel</label>
+                  <span id="scale-value">3x (48px)</span>
+                </div>
+                <input id="scale-slider" type="range" min="2" max="5" value="3" class="w-full accent-current cursor-pointer" />
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex items-center justify-between">
+                  <label for="density-slider" class="font-bold">Densidad</label>
+                  <span id="density-value">Equilibrada</span>
+                </div>
+                <input id="density-slider" type="range" min="1" max="3" value="2" class="w-full accent-current cursor-pointer" />
+              </div>
+            </div>
+
+            <div class="p-3 border rounded-md text-[11px] leading-relaxed" style="border-color: var(--mac-border); background-color: var(--mac-surface-alt); color: var(--mac-muted);">
+              <strong>Tip de diseño:</strong> Arrastra sobre la rueda para teñir todo el entorno Macintosh y ajusta la luminosidad para pasar de tonos pastel a modo oscuro.
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Ventana Inferior: Catálogo de Sprites Pixelados usados en el tapete -->
+    <section id="sprite-catalog" class="mac-window">
+      <div class="mac-titlebar px-3 py-1.5 flex items-center justify-between">
+        <div class="w-3.5 h-3.5 border-2 rounded-sm shrink-0" style="background-color: var(--mac-surface); border-color: var(--mac-border);" aria-hidden="true"></div>
+        <span class="mac-title-pill px-2.5 py-0.5 text-xs font-mono-mac font-bold rounded-sm">
+          Catálogo_de_Pixeles (16×16)
+        </span>
+        <div class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></div>
+      </div>
+
+      <div class="p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <p class="text-xs sm:text-sm" style="color: var(--mac-muted);">
+            Personajes y elementos en retícula de 16×16 píxeles: perros, gatos, pájaros y paisajes de parque. Haz clic en cualquiera para filtrar el fondo.
+          </p>
+          <span id="status-toast" class="font-mono-mac text-xs font-semibold px-2.5 py-1 rounded border opacity-0 transition-opacity duration-300" style="border-color: var(--mac-border); background-color: var(--mac-surface-alt);">
+            Actualizado
+          </span>
+        </div>
+
+        <!-- Cuadrícula de vista previa de cada sprite -->
+        <div id="catalog-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          <!-- Se genera dinámicamente desde JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * PROTOTIPO MACINTOSH — MOTOR DE TAPETE PIXELADO Y RUEDA DE COLOR
+     * =========================================================================
+     */
+
+    // 1. GENERADOR DINÁMICO DE PALETA DESDE CUALQUIER PUNTO (H, S, L) DEL ESPECTRO
+    function buildThemeFromHSL(h, s, l) {
+      const hue = Math.round(h);
+      const sat = Math.round(s);
+      const light = Math.round(l);
+      const isLight = light >= 50;
+
+      if (isLight) {
+        return {
+          bg: `hsl(${hue}, ${Math.round(sat * 0.58)}%, ${light}%)`,
+          surface: `hsl(${hue}, ${Math.round(sat * 0.25)}%, ${Math.min(97, light + 13)}%)`,
+          surfaceAlt: `hsl(${hue}, ${Math.round(sat * 0.35)}%, ${Math.min(92, light + 6)}%)`,
+          ink: `hsl(${hue}, ${Math.round(sat * 0.38)}%, 11%)`,
+          muted: `hsl(${hue}, ${Math.round(sat * 0.25)}%, 34%)`,
+          border: `hsl(${hue}, ${Math.round(sat * 0.38)}%, 13%)`,
+          shadow: `hsl(${hue}, ${Math.round(sat * 0.38)}%, 13%)`,
+          tileLight: `hsl(${hue}, ${Math.round(sat * 0.45)}%, ${Math.max(18, light - 9)}%)`,
+          tileMid: `hsl(${hue}, ${Math.round(sat * 0.45)}%, ${Math.max(14, light - 25)}%)`,
+          tileDark: `hsl(${hue}, ${Math.round(sat * 0.45)}%, ${Math.max(9, light - 48)}%)`,
+          gridLine: `hsl(${hue}, ${Math.round(sat * 0.4)}%, ${Math.max(15, light - 4)}%)`
+        };
+      }
+
+      // Modo oscuro automático cuando la luminosidad baja de 50%
+      return {
+        bg: `hsl(${hue}, ${Math.round(sat * 0.48)}%, ${light}%)`,
+        surface: `hsl(${hue}, ${Math.round(sat * 0.35)}%, ${Math.min(36, light + 8)}%)`,
+        surfaceAlt: `hsl(${hue}, ${Math.round(sat * 0.35)}%, ${Math.min(44, light + 14)}%)`,
+        ink: `hsl(${hue}, ${Math.round(sat * 0.16)}%, 93%)`,
+        muted: `hsl(${hue}, ${Math.round(sat * 0.2)}%, 72%)`,
+        border: `hsl(${hue}, ${Math.round(sat * 0.2)}%, 84%)`,
+        shadow: `hsl(${hue}, ${Math.round(sat * 0.4)}%, 6%)`,
+        tileLight: `hsl(${hue}, ${Math.round(sat * 0.4)}%, ${Math.min(80, light + 8)}%)`,
+        tileMid: `hsl(${hue}, ${Math.round(sat * 0.42)}%, ${Math.min(86, light + 22)}%)`,
+        tileDark: `hsl(${hue}, ${Math.round(sat * 0.35)}%, ${Math.min(93, light + 42)}%)`,
+        gridLine: `hsl(${hue}, ${Math.round(sat * 0.4)}%, ${Math.min(76, light + 4)}%)`
+      };
+    }
+
+    // 2. BIBLIOTECA DE SPRITES 16x16 (SIN CARRETERAS; PERROS, GATOS, PÁJAROS Y PARQUES)
+    // Caracteres: '.' transparente | '1' tono claro | '2' tono medio | '3' tono oscuro
+    const SPRITES = {
+      macDog: {
+        label: 'Perro',
+        category: 'pets',
+        rows: [
+          '................',
+          '.........333....',
+          '........32223...',
+          '........3321333.',
+          '........3322223.',
+          '..3.....332233..',
+          '...3...32223....',
+          '...333322223....',
+          '....32222223....',
+          '....32222223....',
+          '....33333333....',
+          '....33....33....',
+          '....33....33....',
+          '...333...333....',
+          '..111111111111..',
+          '................'
+        ]
+      },
+      macCat: {
+        label: 'Gato',
+        category: 'pets',
+        rows: [
+          '................',
+          '....3.....3.....',
+          '....33...33.....',
+          '....3233323.....',
+          '....3222223.....',
+          '...231323132....',
+          '....3223223.....',
+          '.....32223...33.',
+          '....3221223...3.',
+          '....3211123...3.',
+          '....3221223..33.',
+          '....322222333...',
+          '....3322233.....',
+          '....333.333.....',
+          '..11111111111...',
+          '................'
+        ]
+      },
+      macBird: {
+        label: 'Pájaro',
+        category: 'birds',
+        rows: [
+          '................',
+          '................',
+          '........333.....',
+          '.......32223....',
+          '.......3213333..',
+          '......322223....',
+          '.....32233223...',
+          '....322311323...',
+          '..3332233323....',
+          '.323.322223.....',
+          '......3333......',
+          '.......3..3.....',
+          '....222322322...',
+          '..222222222222..',
+          '................',
+          '................'
+        ]
+      },
+      pawPrints: {
+        label: 'Huellas',
+        category: 'pets',
+        rows: [
+          '................',
+          '...33..33.......',
+          '...33..33.......',
+          '.33......33.....',
+          '.33.3333.33.....',
+          '...332233.......',
+          '...333333.......',
+          '................',
+          '.......33..33...',
+          '.......33..33...',
+          '.....33......33.',
+          '.....33.3333.33.',
+          '.......332233...',
+          '.......333333...',
+          '................',
+          '................'
+        ]
+      },
+      parkTree: {
+        label: 'Árbol Parque',
+        category: 'parks',
+        rows: [
+          '......3333......',
+          '....33222233....',
+          '...3221221223...',
+          '..321222222123..',
+          '..322212212223..',
+          '..322222222223..',
+          '...3222332223...',
+          '....33333333....',
+          '.......33.......',
+          '.......33.......',
+          '......3333......',
+          '.......33.......',
+          '...1..2332..1...',
+          '..121.2332.121..',
+          '.12222333322221.',
+          '................'
+        ]
+      },
+      parkBench: {
+        label: 'Banca Parque',
+        category: 'parks',
+        rows: [
+          '................',
+          '................',
+          '................',
+          '..333333333333..',
+          '..322222222223..',
+          '..333333333333..',
+          '..322222222223..',
+          '..333333333333..',
+          '.33333333333333.',
+          '.32222222222223.',
+          '.33333333333333.',
+          '...33......33...',
+          '...33......33...',
+          '..333......333..',
+          '.11111111111111.',
+          '................'
+        ]
+      },
+      macAI: {
+        label: 'IA',
+        category: 'ai',
+        rows: [
+          '....3..3..3..3..',
+          '....3..3..3..3..',
+          '..333333333333..',
+          '..322222222223..',
+          '3332111111112333',
+          '..321331133323..',
+          '..323113113123..',
+          '3332333311312333',
+          '..323113113123..',
+          '..323113133323..',
+          '3332111111112333',
+          '..322222222223..',
+          '..333333333333..',
+          '....3..3..3..3..',
+          '....3..3..3..3..',
+          '................'
+        ]
+      }
+    };
+
+    // Sprites exclusivos para elementos de interfaz (como el lápiz de bienvenida)
+    const UI_SPRITES = {
+      macPencil: {
+        label: 'Lápiz',
+        rows: [
+          '................',
+          '...........33...',
+          '..........3113..',
+          '.........31113..',
+          '........33333...',
+          '.......32213....',
+          '......32213.....',
+          '.....32213......',
+          '....32213.......',
+          '...32213........',
+          '..31113.........',
+          '..3113..........',
+          '..333...........',
+          '..33............',
+          '................',
+          '................'
+        ]
+      }
+    };
+
+    // Patrones sutiles de tramado (dithering) estilo Macintosh para dar respiro visual
+    const DITHER_PATTERNS = [
+      // Puntos espaciados
+      (x, y) => (x % 4 === 0 && y % 4 === 0) ? '1' : '.',
+      // Diagonal suave
+      (x, y) => ((x + y) % 8 === 0) ? '1' : '.',
+      // Cruce minimalista
+      (x, y) => ((x === 7 && y >= 6 && y <= 8) || (y === 7 && x >= 6 && x <= 8)) ? '1' : '.'
+    ];
+
+    // 3. ESTADO DE LA APLICACIÓN
+    const state = {
+      hue: 60,              // 0 - 360
+      saturation: 8,        // 0 - 100 (inicia en Gris Mac clásico)
+      lightness: 84,        // 16 - 88
+      theme: null,
+      activeSection: 'home', // 'home' | 'notas' | 'libros' | 'quotes'
+      filter: 'all',        // 'all' | 'parks' | 'pets' | 'birds'
+      pixelScale: 3,        // 2, 3, 4, 5
+      speedLevel: 1,        // 0 (pausa) a 4
+      densityLevel: 2,      // 1 (minimalista), 2 (equilibrada), 3 (completa)
+      isPlaying: true,
+      offsetX: 0,
+      offsetY: 0,
+      seed: 1984
+    };
+
+    state.theme = buildThemeFromHSL(state.hue, state.saturation, state.lightness);
+
+    const SECTION_TITLES = {
+      home: 'Home.md',
+      notas: 'Notas_Personales.txt',
+      libros: 'Biblioteca_Libros.db',
+      quotes: 'Quotes_Favoritas.txt',
+      visitas: 'Libro_de_Visitas.log'
+    };
+
+    // Helpers de persistencia local (localStorage)
+    function loadSaved(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveLocal(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        // Ignorar si el navegador restringe almacenamiento en iFrame
+      }
+    }
+
+    let userNickname = loadSaved('mac_blog_nickname', '');
+    let currentMood = loadSaved('mac_blog_mood', 'Caminando con café y editando el videoblog del domingo.');
+
+    const initialNotes = loadSaved('mac_blog_notes', [
+      { date: 'Hoy', text: 'Probar el tapete con tonos verde salvia y velocidad suave para lectura prolongada.' },
+      { date: 'Ayer', text: 'Paseo matutino en el parque: los pájaros se escuchaban mejor cerca de la banca sur.' },
+      { date: '24 Nov', text: 'Ideas de interfaz: mantener sombras duras de 5px y bordes de 2px en todas las tarjetas.' }
+    ]);
+
+    const booksData = loadSaved('mac_blog_books', [
+      { title: 'The Design of Everyday Things', author: 'Don Norman', status: 'Leyendo', progress: 65 },
+      { title: 'Walden', author: 'Henry David Thoreau', status: 'Terminado', progress: 100 },
+      { title: 'Creative Selection', author: 'Ken Kocienda', status: 'Terminado', progress: 100 },
+      { title: 'La vida secreta de los árboles', author: 'Peter Wohlleben', status: 'Pendiente', progress: 10 }
+    ]);
+
+    const QUOTES = loadSaved('mac_blog_quotes', [
+      { text: '“La simplicidad es la máxima sofisticación.”', author: 'Leonardo da Vinci' },
+      { text: '“El buen diseño es tan poco diseño como sea posible.”', author: 'Dieter Rams' },
+      { text: '“En cada paseo con la naturaleza uno recibe mucho más de lo que busca.”', author: 'John Muir' },
+      { text: '“Hasta que uno no ha amado a un animal, una parte del alma permanece dormida.”', author: 'Anatole France' }
+    ]);
+    let currentQuoteIndex = 0;
+
+    const guestbookEntries = loadSaved('mac_blog_guestbook', [
+      { name: 'Sofía', stamp: 'macCat', date: 'Hoy', msg: '¡Me encantó el tapete pixelado! Te recomiendo leer "El arte de caminar".' },
+      { name: 'Mateo', stamp: 'parkTree', date: 'Ayer', msg: 'Gran videoblog en el parque, la estética Mac clásica se siente súper acogedora.' },
+      { name: 'Elena', stamp: 'macBird', date: '26 Nov', msg: 'Dejo mi sello de pájaro mientras escucho la brisa y leo tus reseñas.' }
+    ]);
+    const GUESTBOOK_STAMPS = ['macDog', 'macCat', 'macBird', 'parkTree', 'parkBench', 'pawPrints'];
+    let selectedStamp = 'macDog';
+
+    const SPEED_MAP = [
+      { pxPerSec: 0, label: 'Pausado' },
+      { pxPerSec: 9, label: 'Suave' },
+      { pxPerSec: 18, label: 'Lento' },
+      { pxPerSec: 32, label: 'Medio' },
+      { pxPerSec: 52, label: 'Dinámico' }
+    ];
+
+    const DENSITY_MAP = {
+      1: { iconRatio: 0.25, label: 'Minimalista' },
+      2: { iconRatio: 0.45, label: 'Equilibrada' },
+      3: { iconRatio: 0.72, label: 'Completa' }
+    };
+
+    // 4. REFERENCIAS DOM Y CONFIGURACIÓN DEL CANVAS
+    const canvas = document.getElementById('mac-canvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    let lastTimestamp = 0;
+
+    // Respetar prefers-reduced-motion al cargar
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      state.isPlaying = false;
+      state.speedLevel = 0;
+    }
+
+    /**
+     * Genera un número pseudoaleatorio determinista para una celda (col, row)
+     * Esto permite un tapete infinito sin almacenar millones de celdas en memoria.
+     */
+    function hashCell(col, row, seed) {
+      let n = Math.imul(col, 374761393) + Math.imul(row, 668265263) + Math.imul(seed, 1442695041);
+      n = (n ^ (n >>> 13)) * 1274126177;
+      return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+    }
+
+    /**
+     * Devuelve la lista de llaves de sprites activos según el filtro seleccionado.
+     */
+    function getActiveSpriteKeys() {
+      const allKeys = Object.keys(SPRITES);
+      if (state.filter === 'all') return allKeys;
+      return allKeys.filter((k) => SPRITES[k].category === state.filter);
+    }
+
+    /**
+     * Dibuja un sprite de 16x16 en cualquier contexto 2D con nitidez perfecta.
+     */
+    function drawSprite(targetCtx, spriteRows, startX, startY, pxSize, colors) {
+      for (let r = 0; r < 16; r++) {
+        const rowStr = spriteRows[r];
+        for (let c = 0; c < 16; c++) {
+          const ch = rowStr[c];
+          if (ch === '.') continue;
+          if (ch === '1') targetCtx.fillStyle = colors.light;
+          else if (ch === '2') targetCtx.fillStyle = colors.mid;
+          else targetCtx.fillStyle = colors.dark;
+          targetCtx.fillRect(
+            Math.floor(startX + c * pxSize),
+            Math.floor(startY + r * pxSize),
+            Math.ceil(pxSize),
+            Math.ceil(pxSize)
+          );
+        }
+      }
+    }
+
+    /**
+     * Dibuja una celda de tramado (dithering) de 16x16.
+     */
+    function drawDitherTile(targetCtx, patternFn, startX, startY, pxSize, color) {
+      targetCtx.fillStyle = color;
+      for (let r = 0; r < 16; r++) {
+        for (let c = 0; c < 16; c++) {
+          if (patternFn(c, r) !== '.') {
+            targetCtx.fillRect(
+              Math.floor(startX + c * pxSize),
+              Math.floor(startY + r * pxSize),
+              Math.ceil(pxSize),
+              Math.ceil(pxSize)
+            );
+          }
+        }
+      }
+    }
+
+    /**
+     * Ajusta el canvas al tamaño de la ventana manteniendo nitidez pixelada.
+     */
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      renderFrame();
+    }
+
+    /**
+     * Renderiza un fotograma completo del tapete infinito estilo Macintosh.
+     */
+    function renderFrame() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const theme = state.theme;
+      const px = state.pixelScale;
+      const tileSize = 16 * px;
+
+      ctx.fillStyle = theme.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const activeKeys = getActiveSpriteKeys();
+      const density = DENSITY_MAP[state.densityLevel] || DENSITY_MAP[2];
+      const spriteColors = {
+        light: theme.tileLight,
+        mid: theme.tileMid,
+        dark: theme.tileDark
+      };
+
+      const startCol = Math.floor(state.offsetX / tileSize) - 1;
+      const endCol = Math.ceil((state.offsetX + w) / tileSize) + 1;
+      const startRow = Math.floor(state.offsetY / tileSize) - 1;
+      const endRow = Math.ceil((state.offsetY + h) / tileSize) + 1;
+
+      for (let row = startRow; row <= endRow; row++) {
+        for (let col = startCol; col <= endCol; col++) {
+          const drawX = col * tileSize - state.offsetX;
+          const drawY = row * tileSize - state.offsetY;
+
+          // Retícula muy sutil para acentuar el mosaico retro
+          ctx.strokeStyle = theme.gridLine;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(Math.floor(drawX) + 0.5, Math.floor(drawY) + 0.5, tileSize, tileSize);
+
+          const rnd = hashCell(col, row, state.seed);
+          if (rnd < density.iconRatio && activeKeys.length > 0) {
+            const idx = Math.floor(hashCell(col + 17, row - 31, state.seed + 7) * activeKeys.length);
+            const sprite = SPRITES[activeKeys[idx]];
+            drawSprite(ctx, sprite.rows, drawX, drawY, px, spriteColors);
+          } else {
+            const dIdx = Math.floor(hashCell(col - 9, row + 13, state.seed + 3) * DITHER_PATTERNS.length);
+            drawDitherTile(ctx, DITHER_PATTERNS[dIdx], drawX, drawY, px, theme.tileLight);
+          }
+        }
+      }
+    }
+
+    /**
+     * Bucle principal de animación suave en diagonal.
+     */
+    function animate(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
+      lastTimestamp = timestamp;
+
+      if (state.isPlaying && state.speedLevel > 0) {
+        const speed = SPEED_MAP[state.speedLevel].pxPerSec;
+        state.offsetX += speed * dt;
+        state.offsetY += speed * 0.65 * dt;
+        renderFrame();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // 5. RUEDA DE COLOR HSL Y VISTAS PREVIAS DE SPRITES
+    const wheelCanvas = document.getElementById('color-wheel');
+    const wheelCtx = wheelCanvas.getContext('2d');
+    let isDraggingWheel = false;
+
+    function drawColorWheel() {
+      const size = wheelCanvas.width;
+      const radius = size / 2;
+      const img = wheelCtx.createImageData(size, size);
+      const data = img.data;
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const dx = x - radius;
+          const dy = y - radius;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const idx = (y * size + x) * 4;
+
+          if (dist <= radius) {
+            const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+            const hue = (angle + 360) % 360;
+            const sat = Math.min(1, dist / radius);
+            const light = state.lightness / 100;
+
+            // Conversión rápida HSL -> RGB
+            const c = (1 - Math.abs(2 * light - 1)) * sat;
+            const xVal = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+            const m = light - c / 2;
+            let r = 0, g = 0, b = 0;
+
+            if (hue < 60) [r, g, b] = [c, xVal, 0];
+            else if (hue < 120) [r, g, b] = [xVal, c, 0];
+            else if (hue < 180) [r, g, b] = [0, c, xVal];
+            else if (hue < 240) [r, g, b] = [0, xVal, c];
+            else if (hue < 300) [r, g, b] = [xVal, 0, c];
+            else [r, g, b] = [c, 0, xVal];
+
+            data[idx] = Math.round((r + m) * 255);
+            data[idx + 1] = Math.round((g + m) * 255);
+            data[idx + 2] = Math.round((b + m) * 255);
+            data[idx + 3] = 255;
+          } else {
+            data[idx + 3] = 0;
+          }
+        }
+      }
+
+      wheelCtx.putImageData(img, 0, 0);
+
+      // Indicador del punto seleccionado
+      const rad = (state.hue * Math.PI) / 180;
+      const distPx = (state.saturation / 100) * (radius - 4);
+      const px = radius + Math.cos(rad) * distPx;
+      const py = radius + Math.sin(rad) * distPx;
+
+      wheelCtx.beginPath();
+      wheelCtx.arc(px, py, 6, 0, Math.PI * 2);
+      wheelCtx.fillStyle = state.theme.surface;
+      wheelCtx.fill();
+      wheelCtx.lineWidth = 2;
+      wheelCtx.strokeStyle = state.theme.ink;
+      wheelCtx.stroke();
+    }
+
+    function pickColorFromPointer(clientX, clientY) {
+      const rect = wheelCanvas.getBoundingClientRect();
+      const radius = rect.width / 2;
+      const dx = clientX - (rect.left + radius);
+      const dy = clientY - (rect.top + radius);
+      const dist = Math.min(radius, Math.sqrt(dx * dx + dy * dy));
+      const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+
+      state.hue = (angle + 360) % 360;
+      state.saturation = Math.round((dist / radius) * 100);
+      applyCurrentColor();
+    }
+
+    function applyCurrentColor() {
+      state.theme = buildThemeFromHSL(state.hue, state.saturation, state.lightness);
+      const root = document.documentElement;
+      root.style.setProperty('--mac-bg', state.theme.bg);
+      root.style.setProperty('--mac-surface', state.theme.surface);
+      root.style.setProperty('--mac-surface-alt', state.theme.surfaceAlt);
+      root.style.setProperty('--mac-ink', state.theme.ink);
+      root.style.setProperty('--mac-muted', state.theme.muted);
+      root.style.setProperty('--mac-border', state.theme.border);
+      root.style.setProperty('--mac-shadow', state.theme.shadow);
+
+      document.getElementById('color-hsl-label').textContent =
+        `HSL(${Math.round(state.hue)}°, ${Math.round(state.saturation)}%, ${Math.round(state.lightness)}%)`;
+      document.getElementById('lightness-value').textContent = `${Math.round(state.lightness)}%`;
+
+      drawColorWheel();
+      renderAllMiniPreviews();
+      renderFrame();
+    }
+
+    function renderMiniCanvas(miniCanvas, spriteKey) {
+      const sprite = SPRITES[spriteKey] || UI_SPRITES[spriteKey];
+      if (!sprite || !miniCanvas) return;
+      const mCtx = miniCanvas.getContext('2d');
+      mCtx.clearRect(0, 0, miniCanvas.width, miniCanvas.height);
+      mCtx.imageSmoothingEnabled = false;
+      const px = miniCanvas.width / 16;
+      drawSprite(mCtx, sprite.rows, 0, 0, px, {
+        light: state.theme.tileLight,
+        mid: state.theme.tileMid,
+        dark: state.theme.ink
+      });
+    }
+
+    function renderAllMiniPreviews() {
+      document.querySelectorAll('canvas.sprite-preview').forEach((el) => {
+        if (el.dataset.sprite) {
+          renderMiniCanvas(el, el.dataset.sprite);
+        }
+      });
+    }
+
+    function buildCatalog() {
+      const grid = document.getElementById('catalog-grid');
+      grid.innerHTML = '';
+
+      Object.entries(SPRITES).forEach(([key, sprite]) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'mac-btn p-3 flex flex-col items-center gap-2 text-center';
+        card.title = `Filtrar tapete por ${sprite.label}`;
+
+        const mini = document.createElement('canvas');
+        mini.className = 'sprite-preview w-12 h-12';
+        mini.width = 48;
+        mini.height = 48;
+        mini.dataset.sprite = key;
+
+        const label = document.createElement('span');
+        label.className = 'font-mono-mac text-[11px] font-semibold leading-tight';
+        label.textContent = sprite.label;
+
+        card.appendChild(mini);
+        card.appendChild(label);
+        card.addEventListener('click', () => {
+          setFilter(sprite.category);
+          showToast(`Mostrando categoría: ${sprite.label}`);
+        });
+
+        grid.appendChild(card);
+      });
+
+      renderAllMiniPreviews();
+    }
+
+    // 6. SUBSECCIONES (HOME, NOTAS, LIBROS, QUOTES, VISITAS) E INTERACCIONES
+    function renderNicknameUI() {
+      const form = document.getElementById('nickname-form');
+      const greeting = document.getElementById('nickname-greeting');
+      const display = document.getElementById('nickname-display');
+      const prefix = document.getElementById('greeting-time-prefix');
+      const gbName = document.getElementById('gb-name-input');
+
+      const hr = new Date().getHours();
+      prefix.textContent = hr < 12 ? 'Buenos días' : hr < 19 ? 'Buenas tardes' : 'Buenas noches';
+
+      if (userNickname) {
+        form.classList.add('hidden');
+        greeting.classList.remove('hidden');
+        display.textContent = userNickname;
+        if (gbName && !gbName.value) gbName.value = userNickname;
+      } else {
+        form.classList.remove('hidden');
+        greeting.classList.add('hidden');
+      }
+    }
+
+    function renderNowWidget() {
+      const currentBook = booksData.find((b) => b.progress > 0 && b.progress < 100) || booksData[0];
+      if (currentBook) {
+        document.getElementById('now-book-title').textContent = currentBook.title;
+        document.getElementById('now-book-author').textContent = currentBook.author;
+        document.getElementById('now-book-pct').textContent = `${currentBook.progress}%`;
+        document.getElementById('now-book-bar').style.width = `${currentBook.progress}%`;
+      }
+      document.getElementById('now-mood-text').textContent = currentMood;
+    }
+
+    function renderBooks() {
+      const list = document.getElementById('books-list');
+      list.innerHTML = '';
+
+      booksData.forEach((book, idx) => {
+        const statusLabel = book.progress >= 100 ? 'Terminado' : book.progress > 0 ? 'Leyendo' : 'Pendiente';
+        const card = document.createElement('article');
+        card.className = 'p-4 border-2 rounded-md flex flex-col justify-between gap-3';
+        card.style.borderColor = 'var(--mac-border)';
+        card.style.backgroundColor = 'var(--mac-surface-alt)';
+
+        card.innerHTML = `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono-mac text-[10px] uppercase font-bold px-2 py-0.5 border rounded" style="border-color: var(--mac-border); background-color: var(--mac-surface);">${statusLabel}</span>
+              <span class="font-mono-mac text-[11px] font-bold">${book.progress}%</span>
+            </div>
+            <h3 class="font-mono-mac text-sm font-bold pt-1"></h3>
+            <p class="text-xs" style="color: var(--mac-muted);"></p>
+          </div>
+          <div class="space-y-2">
+            <div class="mac-progress-track">
+              <div class="mac-progress-fill" style="width: ${book.progress}%;"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2 font-mono-mac text-[11px]">
+              <button type="button" class="book-dec mac-btn px-2 py-0.5">-10%</button>
+              <button type="button" class="book-inc mac-btn px-2 py-0.5">+10%</button>
+            </div>
+          </div>
+        `;
+
+        card.querySelector('h3').textContent = book.title;
+        card.querySelector('p').textContent = book.author;
+
+        card.querySelector('.book-dec').addEventListener('click', () => {
+          booksData[idx].progress = Math.max(0, booksData[idx].progress - 10);
+          saveLocal('mac_blog_books', booksData);
+          renderBooks();
+          renderNowWidget();
+        });
+
+        card.querySelector('.book-inc').addEventListener('click', () => {
+          booksData[idx].progress = Math.min(100, booksData[idx].progress + 10);
+          saveLocal('mac_blog_books', booksData);
+          renderBooks();
+          renderNowWidget();
+        });
+
+        list.appendChild(card);
+      });
+
+      document.getElementById('books-count').textContent = String(booksData.length);
+      renderNowWidget();
+    }
+
+    function renderStampPicker() {
+      const picker = document.getElementById('gb-stamp-picker');
+      picker.innerHTML = '';
+
+      GUESTBOOK_STAMPS.forEach((key) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mac-btn p-1 flex items-center justify-center';
+        if (key === selectedStamp) btn.classList.add('mac-chip-active');
+        btn.title = SPRITES[key].label;
+
+        const mini = document.createElement('canvas');
+        mini.className = 'sprite-preview w-6 h-6';
+        mini.width = 24;
+        mini.height = 24;
+        mini.dataset.sprite = key;
+        btn.appendChild(mini);
+
+        btn.addEventListener('click', () => {
+          selectedStamp = key;
+          renderStampPicker();
+          renderAllMiniPreviews();
+        });
+
+        picker.appendChild(btn);
+      });
+    }
+
+    function renderGuestbook() {
+      const list = document.getElementById('guestbook-list');
+      list.innerHTML = '';
+
+      guestbookEntries.forEach((entry) => {
+        const card = document.createElement('article');
+        card.className = 'p-3.5 border-2 rounded-md flex items-start gap-3';
+        card.style.borderColor = 'var(--mac-border)';
+        card.style.backgroundColor = 'var(--mac-surface-alt)';
+
+        const stampBox = document.createElement('div');
+        stampBox.className = 'p-1.5 border rounded-md shrink-0';
+        stampBox.style.borderColor = 'var(--mac-border)';
+        stampBox.style.backgroundColor = 'var(--mac-surface)';
+
+        const mini = document.createElement('canvas');
+        mini.className = 'sprite-preview w-8 h-8';
+        mini.width = 32;
+        mini.height = 32;
+        mini.dataset.sprite = SPRITES[entry.stamp] ? entry.stamp : 'macDog';
+        stampBox.appendChild(mini);
+
+        const body = document.createElement('div');
+        body.className = 'flex-1 min-w-0 space-y-1';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between gap-2 font-mono-mac text-xs';
+        const authorEl = document.createElement('strong');
+        authorEl.textContent = entry.name;
+        const dateEl = document.createElement('span');
+        dateEl.className = 'text-[10px] opacity-75';
+        dateEl.textContent = entry.date;
+        header.appendChild(authorEl);
+        header.appendChild(dateEl);
+
+        const msgEl = document.createElement('p');
+        msgEl.className = 'text-xs sm:text-sm leading-relaxed';
+        msgEl.textContent = entry.msg;
+
+        body.appendChild(header);
+        body.appendChild(msgEl);
+        card.appendChild(stampBox);
+        card.appendChild(body);
+        list.appendChild(card);
+      });
+
+      document.getElementById('guestbook-count').textContent = String(guestbookEntries.length);
+      renderAllMiniPreviews();
+    }
+
+    // 7. MOTOR DE AUDIO AMBIENTAL (WEB AUDIO API SIN ARCHIVOS EXTERNOS) + POMODORO
+    let audioCtx = null;
+    let ambientGain = null;
+    let ambientNodes = [];
+    let birdTimer = null;
+    let currentSoundMode = 'off';
+
+    function stopAmbientAudio() {
+      if (birdTimer) {
+        clearInterval(birdTimer);
+        birdTimer = null;
+      }
+      ambientNodes.forEach((node) => {
+        try { node.stop && node.stop(); } catch {}
+        try { node.disconnect && node.disconnect(); } catch {}
+      });
+      ambientNodes = [];
+    }
+
+    function createNoiseBuffer(ctxAudio) {
+      const bufferSize = ctxAudio.sampleRate * 2;
+      const buffer = ctxAudio.createBuffer(1, bufferSize, ctxAudio.sampleRate);
+      const output = buffer.getChannelData(0);
+      let lastOut = 0.0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        output[i] = (lastOut + 0.04 * white) / 1.04;
+        lastOut = output[i];
+        output[i] *= 2.2;
+      }
+      return buffer;
+    }
+
+    function playBirdChirp() {
+      if (!audioCtx || !ambientGain || currentSoundMode !== 'birds') return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      const base = 2200 + Math.random() * 900;
+      osc.frequency.setValueAtTime(base, now);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.35, now + 0.08);
+      osc.frequency.exponentialRampToValueAtTime(base * 0.92, now + 0.17);
+
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.08, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+
+      osc.connect(g);
+      g.connect(ambientGain);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    }
+
+    function setAmbientSound(mode) {
+      currentSoundMode = mode;
+      stopAmbientAudio();
+
+      const labels = { off: 'Silencio', breeze: 'Brisa suave', rain: 'Lluvia ligera', birds: 'Pájaros en parque' };
+      document.getElementById('audio-status-label').textContent = labels[mode] || 'Silencio';
+      document.querySelectorAll('#ambient-buttons button').forEach((btn) => {
+        btn.classList.toggle('mac-chip-active', btn.dataset.sound === mode);
+      });
+
+      if (mode === 'off') return;
+
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+          ambientGain = audioCtx.createGain();
+          ambientGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const vol = Number(document.getElementById('audio-volume').value) / 100;
+        ambientGain.gain.setTargetAtTime(vol * 0.35, audioCtx.currentTime, 0.05);
+
+        const src = audioCtx.createBufferSource();
+        src.buffer = createNoiseBuffer(audioCtx);
+        src.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        if (mode === 'breeze') {
+          filter.type = 'lowpass';
+          filter.frequency.value = 420;
+        } else if (mode === 'rain') {
+          filter.type = 'bandpass';
+          filter.frequency.value = 1100;
+          filter.Q.value = 0.6;
+        } else {
+          filter.type = 'lowpass';
+          filter.frequency.value = 320;
+          playBirdChirp();
+          birdTimer = setInterval(() => {
+            if (Math.random() > 0.3) playBirdChirp();
+          }, 2600);
+        }
+
+        src.connect(filter);
+        filter.connect(ambientGain);
+        src.start();
+        ambientNodes.push(src, filter);
+      } catch {
+        showToast('Audio no disponible en este navegador');
+      }
+    }
+
+    // Temporizador Pomodoro
+    let pomoTotalSec = 25 * 60;
+    let pomoRemainingSec = 25 * 60;
+    let pomoInterval = null;
+
+    function updatePomodoroDisplay() {
+      const m = String(Math.floor(pomoRemainingSec / 60)).padStart(2, '0');
+      const s = String(pomoRemainingSec % 60).padStart(2, '0');
+      document.getElementById('pomo-display').textContent = `${m}:${s}`;
+    }
+
+    function stopPomodoro() {
+      if (pomoInterval) {
+        clearInterval(pomoInterval);
+        pomoInterval = null;
+      }
+      document.getElementById('btn-pomo-toggle').textContent = 'Iniciar';
+    }
+
+    function switchSection(sectionKey) {
+      state.activeSection = sectionKey;
+
+      document.querySelectorAll('.section-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `section-${sectionKey}`);
+      });
+
+      document.querySelectorAll('.section-nav').forEach((btn) => {
+        const active = btn.dataset.section === sectionKey;
+        btn.classList.toggle('underline', active);
+        btn.classList.toggle('underline-offset-4', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('opacity-70', !active);
+      });
+
+      document.querySelectorAll('.section-nav-mobile').forEach((btn) => {
+        btn.classList.toggle('mac-chip-active', btn.dataset.section === sectionKey);
+      });
+
+      document.getElementById('window-title-label').textContent = SECTION_TITLES[sectionKey] || 'Home.md';
+    }
+
+    function renderNotes() {
+      const list = document.getElementById('notes-list');
+      list.innerHTML = '';
+      initialNotes.forEach((note) => {
+        const item = document.createElement('article');
+        item.className = 'p-3.5 border-2 rounded-md flex items-start justify-between gap-3';
+        item.style.borderColor = 'var(--mac-border)';
+        item.style.backgroundColor = 'var(--mac-surface-alt)';
+
+        const textEl = document.createElement('p');
+        textEl.className = 'text-xs sm:text-sm leading-relaxed';
+        textEl.textContent = note.text;
+
+        const dateEl = document.createElement('span');
+        dateEl.className = 'font-mono-mac text-[10px] font-bold shrink-0 px-2 py-0.5 border rounded';
+        dateEl.style.borderColor = 'var(--mac-border)';
+        dateEl.style.backgroundColor = 'var(--mac-surface)';
+        dateEl.textContent = note.date;
+
+        item.appendChild(textEl);
+        item.appendChild(dateEl);
+        list.appendChild(item);
+      });
+      document.getElementById('notes-count').textContent = String(initialNotes.length);
+    }
+
+    function renderQuotes() {
+      const active = QUOTES[currentQuoteIndex];
+      document.getElementById('quote-text').textContent = active.text;
+      document.getElementById('quote-author').textContent = `— ${active.author}`;
+
+      const grid = document.getElementById('quotes-grid');
+      grid.innerHTML = '';
+      QUOTES.forEach((q, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'mac-btn p-3 text-left flex flex-col gap-1.5';
+        if (idx === currentQuoteIndex) card.classList.add('mac-chip-active');
+
+        const p = document.createElement('span');
+        p.className = 'text-xs leading-snug';
+        p.textContent = q.text;
+
+        const a = document.createElement('span');
+        a.className = 'font-mono-mac text-[10px] opacity-75';
+        a.textContent = `— ${q.author}`;
+
+        card.appendChild(p);
+        card.appendChild(a);
+        card.addEventListener('click', () => {
+          currentQuoteIndex = idx;
+          renderQuotes();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function setFilter(filterKey) {
+      state.filter = filterKey;
+
+      // Sincronizar botones del panel de control
+      document.querySelectorAll('#motif-buttons button').forEach((btn) => {
+        btn.classList.toggle('mac-chip-active', btn.dataset.filter === filterKey);
+      });
+
+      renderFrame();
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('status-toast');
+      toast.textContent = message;
+      toast.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+      }, 2000);
+    }
+
+    function updatePlayButtonUI() {
+      const label = document.getElementById('play-label');
+      const indicator = document.getElementById('play-indicator');
+      const moving = state.isPlaying && state.speedLevel > 0;
+      label.textContent = moving ? 'En movimiento' : 'Pausado';
+      indicator.style.opacity = moving ? '1' : '0.3';
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('mac-clock').textContent = `${hh}:${mm}`;
+    }
+
+    // Listeners de la rueda de color (mouse + táctil mediante Pointer Events)
+    wheelCanvas.addEventListener('pointerdown', (e) => {
+      isDraggingWheel = true;
+      wheelCanvas.setPointerCapture(e.pointerId);
+      pickColorFromPointer(e.clientX, e.clientY);
+    });
+
+    wheelCanvas.addEventListener('pointermove', (e) => {
+      if (!isDraggingWheel) return;
+      pickColorFromPointer(e.clientX, e.clientY);
+    });
+
+    wheelCanvas.addEventListener('pointerup', (e) => {
+      isDraggingWheel = false;
+      wheelCanvas.releasePointerCapture(e.pointerId);
+    });
+
+    document.getElementById('lightness-slider').addEventListener('input', (e) => {
+      state.lightness = Number(e.target.value);
+      applyCurrentColor();
+    });
+
+    document.getElementById('btn-reset-mac-gray').addEventListener('click', () => {
+      state.hue = 60;
+      state.saturation = 8;
+      state.lightness = 84;
+      document.getElementById('lightness-slider').value = '84';
+      applyCurrentColor();
+      showToast('Restaurado a Gris Mac');
+    });
+
+    // Listeners de subsecciones
+    document.querySelectorAll('.section-nav, .section-nav-mobile').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchSection(btn.dataset.section);
+      });
+    });
+
+    // Formulario de Notas
+    document.getElementById('note-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('note-input');
+      const val = input.value.trim();
+      if (!val) return;
+      initialNotes.unshift({ date: 'Ahora', text: val });
+      saveLocal('mac_blog_notes', initialNotes);
+      input.value = '';
+      renderNotes();
+      showToast('Nota guardada');
+    });
+
+    // Formulario de Nickname persistente
+    document.getElementById('nickname-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('nickname-input');
+      const name = input.value.trim();
+      if (!name) return;
+      userNickname = name;
+      saveLocal('mac_blog_nickname', userNickname);
+      renderNicknameUI();
+      showToast(`¡Bienvenido, ${userNickname}!`);
+    });
+
+    document.getElementById('btn-edit-nickname').addEventListener('click', () => {
+      const input = document.getElementById('nickname-input');
+      input.value = userNickname;
+      userNickname = '';
+      renderNicknameUI();
+      input.focus();
+    });
+
+    // Widget "Ahora": Mood y resumen de Videoblog
+    document.getElementById('mood-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('mood-input');
+      const val = input.value.trim();
+      if (!val) return;
+      currentMood = val;
+      saveLocal('mac_blog_mood', currentMood);
+      input.value = '';
+      renderNowWidget();
+      showToast('Mood actualizado');
+    });
+
+    document.getElementById('btn-toggle-vlog').addEventListener('click', () => {
+      document.getElementById('vlog-drawer').classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-close-vlog').addEventListener('click', () => {
+      document.getElementById('vlog-drawer').classList.add('hidden');
+    });
+
+    // Formulario de Libros
+    document.getElementById('book-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById('book-title-input');
+      const authorInput = document.getElementById('book-author-input');
+      const title = titleInput.value.trim();
+      const author = authorInput.value.trim();
+      if (!title || !author) return;
+
+      booksData.unshift({ title, author, status: 'Leyendo', progress: 10 });
+      saveLocal('mac_blog_books', booksData);
+      titleInput.value = '';
+      authorInput.value = '';
+      renderBooks();
+      showToast('Libro añadido a tu biblioteca');
+    });
+
+    // Formulario de Quotes propias
+    document.getElementById('quote-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const textInput = document.getElementById('quote-text-input');
+      const authorInput = document.getElementById('quote-author-input');
+      const rawText = textInput.value.trim();
+      if (!rawText) return;
+
+      const formatted = rawText.startsWith('“') ? rawText : `“${rawText}”`;
+      const author = authorInput.value.trim() || userNickname || 'Anónimo';
+      QUOTES.unshift({ text: formatted, author });
+      currentQuoteIndex = 0;
+      saveLocal('mac_blog_quotes', QUOTES);
+      textInput.value = '';
+      authorInput.value = '';
+      renderQuotes();
+      showToast('Quote guardada');
+    });
+
+    // Formulario de Libro de Visitas (Guestbook)
+    document.getElementById('guestbook-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('gb-name-input');
+      const msgInput = document.getElementById('gb-msg-input');
+      const name = nameInput.value.trim();
+      const msg = msgInput.value.trim();
+      if (!name || !msg) return;
+
+      guestbookEntries.unshift({
+        name,
+        stamp: selectedStamp,
+        date: 'Ahora',
+        msg
+      });
+      saveLocal('mac_blog_guestbook', guestbookEntries);
+      msgInput.value = '';
+      renderGuestbook();
+      showToast('¡Firma añadida al Libro de Visitas!');
+    });
+
+    // Controles de Mac Audio + Pomodoro
+    document.querySelectorAll('#ambient-buttons button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setAmbientSound(btn.dataset.sound);
+      });
+    });
+
+    document.getElementById('audio-volume').addEventListener('input', (e) => {
+      if (ambientGain && audioCtx) {
+        ambientGain.gain.setTargetAtTime((Number(e.target.value) / 100) * 0.35, audioCtx.currentTime, 0.05);
+      }
+    });
+
+    document.querySelectorAll('.pomo-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stopPomodoro();
+        const mins = Number(btn.dataset.pomoMin);
+        pomoTotalSec = mins * 60;
+        pomoRemainingSec = pomoTotalSec;
+        document.querySelectorAll('.pomo-preset').forEach((b) => b.classList.toggle('mac-chip-active', b === btn));
+        updatePomodoroDisplay();
+      });
+    });
+
+    document.getElementById('btn-pomo-toggle').addEventListener('click', () => {
+      if (pomoInterval) {
+        stopPomodoro();
+      } else {
+        document.getElementById('btn-pomo-toggle').textContent = 'Pausar';
+        pomoInterval = setInterval(() => {
+          if (pomoRemainingSec > 0) {
+            pomoRemainingSec -= 1;
+            updatePomodoroDisplay();
+          } else {
+            stopPomodoro();
+            showToast('¡Sesión de lectura completada!');
+          }
+        }, 1000);
+      }
+    });
+
+    document.getElementById('btn-pomo-reset').addEventListener('click', () => {
+      stopPomodoro();
+      pomoRemainingSec = pomoTotalSec;
+      updatePomodoroDisplay();
+    });
+
+    // Controles de Quotes
+    document.getElementById('btn-next-quote').addEventListener('click', () => {
+      currentQuoteIndex = (currentQuoteIndex + 1) % QUOTES.length;
+      renderQuotes();
+    });
+
+    document.getElementById('btn-copy-quote').addEventListener('click', () => {
+      const q = QUOTES[currentQuoteIndex];
+      const temp = document.createElement('textarea');
+      temp.value = `${q.text} — ${q.author}`;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Quote copiada');
+    });
+
+    document.querySelectorAll('#motif-buttons button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setFilter(btn.dataset.filter);
+      });
+    });
+
+    document.querySelectorAll('[data-card-filter]').forEach((card) => {
+      card.addEventListener('click', () => {
+        setFilter(card.dataset.cardFilter);
+        showToast('Filtro de tapete actualizado');
+      });
+    });
+
+    document.getElementById('toggle-play-btn').addEventListener('click', () => {
+      if (state.speedLevel === 0) {
+        state.speedLevel = 1;
+        state.isPlaying = true;
+        document.getElementById('speed-slider').value = '1';
+        document.getElementById('speed-value').textContent = SPEED_MAP[1].label;
+      } else {
+        state.isPlaying = !state.isPlaying;
+      }
+      updatePlayButtonUI();
+    });
+
+    document.getElementById('speed-slider').addEventListener('input', (e) => {
+      state.speedLevel = Number(e.target.value);
+      state.isPlaying = state.speedLevel > 0;
+      document.getElementById('speed-value').textContent = SPEED_MAP[state.speedLevel].label;
+      updatePlayButtonUI();
+    });
+
+    document.getElementById('scale-slider').addEventListener('input', (e) => {
+      state.pixelScale = Number(e.target.value);
+      document.getElementById('scale-value').textContent = `${state.pixelScale}x (${state.pixelScale * 16}px)`;
+      renderFrame();
+    });
+
+    document.getElementById('density-slider').addEventListener('input', (e) => {
+      state.densityLevel = Number(e.target.value);
+      document.getElementById('density-value').textContent = DENSITY_MAP[state.densityLevel].label;
+      renderFrame();
+    });
+
+    document.getElementById('btn-shuffle-grid').addEventListener('click', () => {
+      state.seed = Math.floor(Math.random() * 100000);
+      renderFrame();
+      showToast('Tapete reordenado');
+    });
+
+    document.getElementById('btn-inspect-sprites').addEventListener('click', () => {
+      document.getElementById('sprite-catalog').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Inicialización al cargar
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('load', () => {
+      buildCatalog();
+      renderNicknameUI();
+      renderNotes();
+      renderBooks();
+      renderQuotes();
+      renderStampPicker();
+      renderGuestbook();
+      updatePomodoroDisplay();
+      applyCurrentColor();
+      switchSection('home');
+      updatePlayButtonUI();
+      updateClock();
+      setInterval(updateClock, 30000);
+      resizeCanvas();
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>

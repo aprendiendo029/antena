@@ -1,0 +1,6 @@
+{
+  "name": "ANTENA.OS — Macintosh Bosquejo",
+  "description": "Un blog y jardín digital con estética Macintosh clásica (System 7 / 1-bit pixel art): reseñas de libros, videoblog, notas personales, quotes, libro de visitas y un tapete pixelado en movimiento.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+:root {
+  --mac-bg: #d8d8d3;
+  --mac-surface: #f5f5f2;
+  --mac-surface-alt: #e8e8e3;
+  --mac-ink: #1a1a18;
+  --mac-muted: #5c5c57;
+  --mac-border: #1a1a18;
+  --mac-shadow: #1a1a18;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--mac-ink);
+  background-color: var(--mac-bg);
+  overflow-x: hidden;
+}
+
+.font-pixel {
+  font-family: 'Silkscreen', 'IBM Plex Mono', monospace;
+}
+
+.font-mono-mac {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+#mac-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.pixelated-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.mac-window {
+  background-color: var(--mac-surface);
+  border: 2px solid var(--mac-border);
+  box-shadow: 5px 5px 0px var(--mac-shadow);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.mac-titlebar {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--mac-surface) 0px,
+    var(--mac-surface) 2px,
+    var(--mac-border) 2px,
+    var(--mac-border) 3px
+  );
+  border-bottom: 2px solid var(--mac-border);
+}
+
+.mac-title-pill {
+  background-color: var(--mac-surface);
+  color: var(--mac-ink);
+}
+
+.mac-btn {
+  background-color: var(--mac-surface);
+  color: var(--mac-ink);
+  border: 2px solid var(--mac-border);
+  box-shadow: 2px 2px 0px var(--mac-shadow);
+  border-radius: 6px;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+  cursor: pointer;
+}
+
+.mac-btn:hover {
+  background-color: var(--mac-surface-alt);
+}
+
+.mac-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px var(--mac-shadow);
+}
+
+.mac-btn-primary {
+  background-color: var(--mac-ink);
+  color: var(--mac-surface);
+  border: 2px solid var(--mac-border);
+  box-shadow: 2px 2px 0px var(--mac-muted);
+  border-radius: 6px;
+  transition: transform 80ms ease, box-shadow 80ms ease, opacity 120ms ease;
+  cursor: pointer;
+}
+
+.mac-btn-primary:hover {
+  opacity: 0.9;
+}
+
+.mac-btn-primary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px var(--mac-muted);
+}
+
+.mac-chip-active,
+.mac-btn.mac-chip-active,
+.mac-chip-active:hover,
+.mac-btn.mac-chip-active:hover {
+  background-color: var(--mac-ink);
+  color: var(--mac-surface);
+}
+
+.mac-dither-box {
+  background-image: radial-gradient(var(--mac-muted) 1px, transparent 0);
+  background-size: 4px 4px;
+}
+
+#color-wheel {
+  touch-action: none;
+  cursor: crosshair;
+  border: 2px solid var(--mac-border);
+  box-shadow: 3px 3px 0px var(--mac-shadow);
+  border-radius: 9999px;
+}
+
+.mac-progress-track {
+  height: 12px;
+  border: 2px solid var(--mac-border);
+  background-color: var(--mac-surface);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.mac-progress-fill {
+  height: 100%;
+  background-color: var(--mac-ink);
+  transition: width 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-note {
+    display: inline-block;
+  }
+}
