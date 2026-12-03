@@ -8,6 +8,29 @@
   --mac-muted: #5c5c57;
   --mac-border: #1a1a18;
   --mac-shadow: #1a1a18;
+
+  /* Fabuloso Fred Monochromatic Ramp Defaults (syncs live from useTheme) */
+  --fred-surface: hsl(60, 10%, 94%);
+  --fred-surface-subtle: hsl(60, 10%, 88%);
+  --fred-pad-idle: hsl(60, 12%, 91%);
+  --fred-pad-dither: hsl(60, 16%, 72%);
+  --fred-pad-hover: hsl(60, 16%, 81%);
+  --fred-pad-spin: hsl(60, 24%, 42%);
+  --fred-pad-winner: hsl(60, 26%, 21%);
+  --fred-border: hsl(60, 16%, 15%);
+  --fred-ink-dark: hsl(60, 16%, 14%);
+  --fred-ink-muted: hsl(60, 16%, 34%);
+  --fred-ink-light: hsl(60, 10%, 96%);
+  --fred-btn-primary-hover: hsl(60, 26%, 16%);
+  --fred-btn-disabled: hsl(60, 16%, 76%);
+
+  /* Unified Global Monochromatic Dark Accent & Badge Tokens */
+  --theme-ink-deep: hsl(60, 16%, 14%);
+  --theme-badge-bg: hsl(60, 26%, 21%);
+  --theme-badge-text: hsl(60, 10%, 96%);
+  --theme-border-deep: hsl(60, 16%, 15%);
+  --theme-surface-light: hsl(60, 10%, 94%);
+  --theme-accent-mid: hsl(60, 24%, 42%);
 }
 
 * {
@@ -90,17 +113,17 @@ body {
 }
 
 .mac-btn-primary {
-  background-color: var(--mac-ink);
-  color: var(--mac-surface);
-  border: 2px solid var(--mac-border);
+  background-color: var(--theme-badge-bg);
+  color: var(--theme-badge-text);
+  border: 2px solid var(--theme-border-deep);
   box-shadow: 2px 2px 0px var(--mac-muted);
   border-radius: 6px;
-  transition: transform 80ms ease, box-shadow 80ms ease, opacity 120ms ease;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease, color 120ms ease, opacity 120ms ease;
   cursor: pointer;
 }
 
 .mac-btn-primary:hover {
-  opacity: 0.9;
+  background-color: var(--fred-btn-primary-hover);
 }
 
 .mac-btn-primary:active {
@@ -112,8 +135,15 @@ body {
 .mac-btn.mac-chip-active,
 .mac-chip-active:hover,
 .mac-btn.mac-chip-active:hover {
-  background-color: var(--mac-ink);
-  color: var(--mac-surface);
+  background-color: var(--theme-badge-bg);
+  color: var(--theme-badge-text);
+  border-color: var(--theme-border-deep);
+}
+
+.theme-badge-dark {
+  background-color: var(--theme-badge-bg);
+  color: var(--theme-badge-text);
+  border-color: var(--theme-border-deep);
 }
 
 .mac-dither-box {
@@ -139,8 +169,164 @@ body {
 
 .mac-progress-fill {
   height: 100%;
-  background-color: var(--mac-ink);
-  transition: width 180ms ease;
+  background-color: var(--theme-badge-bg);
+  transition: width 180ms ease, background-color 120ms ease;
+}
+
+/* Fabuloso Fred Monochromatic Light-to-Dark Theme Ramp */
+.fred-console-frame {
+  background-color: var(--fred-surface);
+  color: var(--fred-ink-dark);
+  border: 2px solid var(--fred-border);
+  box-shadow: 4px 4px 0px var(--fred-border);
+}
+
+.fred-titlebar {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--fred-surface) 0px,
+    var(--fred-surface) 2px,
+    var(--fred-border) 2px,
+    var(--fred-border) 3px
+  );
+  border-bottom: 2px solid var(--fred-border);
+}
+
+.fred-title-pill {
+  background-color: var(--fred-surface);
+  color: var(--fred-ink-dark);
+  border: 1px solid var(--fred-border);
+}
+
+.fred-pad {
+  border: 2px solid var(--fred-border);
+  box-shadow: 2px 2px 0px var(--fred-border);
+  border-radius: 6px;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+  cursor: pointer;
+}
+
+.fred-pad-idle {
+  background-color: var(--fred-pad-idle);
+  color: var(--fred-ink-dark);
+}
+
+.fred-pad-idle:hover,
+.fred-pad-idle:focus-visible {
+  background-color: var(--fred-pad-hover);
+  border-color: var(--fred-border);
+  outline: none;
+}
+
+.fred-pad:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px var(--fred-border);
+}
+
+.fred-pad-header-dither {
+  background-color: var(--fred-surface);
+  background-image: radial-gradient(var(--fred-pad-dither) 1px, transparent 0);
+  background-size: 4px 4px;
+  border: 1px solid var(--fred-border);
+}
+
+.fred-pad-spinning,
+.fred-pad-spinning:hover,
+.fred-pad-spinning:focus-visible {
+  background-color: var(--fred-pad-spin);
+  color: var(--fred-ink-light);
+  border-color: var(--fred-border);
+  box-shadow: 3px 3px 0px var(--fred-border);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.fred-pad-winning,
+.fred-pad-winning:hover,
+.fred-pad-winning:focus-visible {
+  background-color: var(--fred-pad-winner);
+  color: var(--fred-ink-light);
+  border-color: var(--fred-border);
+  box-shadow: 0 0 0 2px var(--fred-surface), 0 0 0 4px var(--fred-border);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.fred-btn-primary {
+  background-color: var(--fred-pad-winner);
+  color: var(--fred-ink-light);
+  border: 2px solid var(--fred-border);
+  box-shadow: 2px 2px 0px var(--fred-border);
+  border-radius: 6px;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+  cursor: pointer;
+}
+
+.fred-btn-primary:hover:not(:disabled) {
+  background-color: var(--fred-btn-primary-hover);
+}
+
+.fred-btn-primary:active:not(:disabled) {
+  background-color: var(--fred-btn-primary-hover);
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px var(--fred-border);
+}
+
+.fred-btn-primary:disabled {
+  background-color: var(--fred-btn-disabled);
+  color: var(--fred-ink-dark);
+  border-color: var(--fred-border);
+  cursor: not-allowed;
+}
+
+.fred-btn-secondary {
+  background-color: var(--fred-pad-idle);
+  color: var(--fred-ink-dark);
+  border: 2px solid var(--fred-border);
+  box-shadow: 2px 2px 0px var(--fred-border);
+  border-radius: 6px;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease, color 120ms ease;
+  cursor: pointer;
+}
+
+.fred-btn-secondary:hover:not(:disabled) {
+  background-color: var(--fred-pad-hover);
+}
+
+.fred-btn-secondary:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px var(--fred-border);
+}
+
+.fred-btn-secondary:disabled {
+  background-color: var(--fred-surface-subtle);
+  color: var(--fred-ink-muted);
+  cursor: not-allowed;
+}
+
+.fred-btn-secondary.fred-btn-active,
+.fred-btn-secondary.fred-btn-active:hover {
+  background-color: var(--fred-pad-winner);
+  color: var(--fred-ink-light);
+}
+
+.fred-result-card {
+  background-color: var(--fred-pad-idle);
+  color: var(--fred-ink-dark);
+  border: 2px solid var(--fred-border);
+  box-shadow: 3px 3px 0px var(--fred-border);
+}
+
+.fred-tag-pill {
+  background-color: var(--fred-pad-hover);
+  color: var(--fred-ink-dark);
+  border: 1px solid var(--fred-border);
+}
+
+.fred-winner-badge {
+  background-color: var(--fred-ink-light);
+  color: var(--fred-pad-winner);
+  border: 1px solid var(--fred-ink-light);
 }
 
 @media (prefers-reduced-motion: reduce) {
