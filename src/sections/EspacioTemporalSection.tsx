@@ -116,7 +116,7 @@ export const EspacioTemporalSection: React.FC<EspacioTemporalSectionProps> = ({
               <span id="scratchpad-count">{items.length}</span> apuntes guardados
             </span>
           </div>
-          <h2 className="font-pixel text-xl sm:text-2xl">Mi espacio temporal</h2>
+          <h2 className="font-pixel text-xl sm:text-2xl">Temporal</h2>
           <p className="text-xs sm:text-sm leading-relaxed text-[var(--mac-muted)]">
             Aquí un espacio temporal para tus ideas relámpago, wish list de cosas que quieres hacer (libros a leer, series por ver, películas por ver, recetas que quieres cocinar, cosas que quieres hacer)
           </p>

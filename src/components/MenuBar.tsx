@@ -13,6 +13,7 @@ const NAV_KEYS: SectionKey[] = [
   'apuntes',
   'resenas',
   'videos',
+  'podcast',
   'quotes',
   'espacio',
 ];
@@ -80,7 +81,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
 
           {/* Primary Desktop Subsection Navigation */}
           <nav
-            className="hidden lg:flex items-center gap-3.5 text-xs font-mono-mac font-medium"
+            className="hidden lg:flex items-center gap-1.5 text-xs font-mono-mac font-medium"
             aria-label="Subsecciones"
           >
             {NAV_KEYS.map((key) => {
@@ -92,10 +93,10 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                   type="button"
                   data-section={key}
                   onClick={() => onSelectSection(key)}
-                  className={`section-nav cursor-pointer whitespace-nowrap ${
+                  className={`section-nav cursor-pointer whitespace-nowrap px-2.5 py-1 rounded border transition-colors ${
                     isActive
-                      ? 'underline underline-offset-4 font-bold'
-                      : 'opacity-70 hover:opacity-100'
+                      ? 'theme-badge-dark font-bold'
+                      : 'border-transparent opacity-75 hover:opacity-100'
                   }`}
                 >
                   {meta.label}
@@ -140,7 +141,7 @@ export const MobileNavBar: React.FC<{
 }> = ({ activeSection, onSelectSection }) => {
   return (
     <nav
-      className="lg:hidden mac-window p-2 grid grid-cols-3 sm:grid-cols-6 gap-1.5 font-mono-mac text-[11px]"
+      className="lg:hidden mac-window p-2 grid grid-cols-3 sm:grid-cols-7 gap-1.5 font-mono-mac text-[11px]"
       aria-label="Subsecciones móvil"
     >
       {NAV_KEYS.map((key) => {

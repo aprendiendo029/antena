@@ -318,7 +318,7 @@ export const HomeStudioSection: React.FC<HomeStudioSectionProps> = ({
         </div>
       </div>
 
-      {/* Transition to the Blog CTA & 5 Launcher Cards */}
+      {/* Transition to the Blog CTA & 6 Launcher Cards */}
       <div className="border-2 rounded-md p-5 sm:p-6 space-y-5 border-[var(--mac-border)] bg-[var(--mac-surface-alt)]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 pb-4 border-[var(--mac-border)]">
           <div className="space-y-1">
@@ -326,7 +326,7 @@ export const HomeStudioSection: React.FC<HomeStudioSectionProps> = ({
               ¿Terminaste de ajustar tu entorno?
             </span>
             <h2 className="font-pixel text-lg sm:text-xl">
-              Explora las 5 secciones del blog con tu tema personalizado
+              Explora las 6 secciones del blog con tu tema personalizado
             </h2>
           </div>
           <button
@@ -339,7 +339,7 @@ export const HomeStudioSection: React.FC<HomeStudioSectionProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           {BLOG_SECTIONS_ORDER.map((secKey, index) => {
             const meta = SECTION_META[secKey];
             return (
@@ -352,7 +352,7 @@ export const HomeStudioSection: React.FC<HomeStudioSectionProps> = ({
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono-mac text-[10px] font-bold px-1.5 py-0.5 border rounded border-[var(--mac-border)] bg-[var(--mac-surface-alt)]">
+                    <span className="font-mono-mac text-[10px] font-bold px-1.5 py-0.5 border rounded theme-badge-dark">
                       0{index + 1}
                     </span>
                     <SpritePreview

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useCallback } from 'react';
 import {
   DITHER_PATTERNS,
   getActiveSpriteKeys,
+  MainSpriteKey,
   MotifFilter,
   SPRITES,
 } from '../data/sprites';
@@ -19,6 +20,60 @@ export interface MacintoshBackgroundProps {
   seed: number;
 }
 
+interface TileCache {
+  key: string;
+  sprites: Record<MainSpriteKey, HTMLCanvasElement>;
+  dithers: HTMLCanvasElement[];
+}
+
+function buildOffscreenTileCache(theme: MacTheme, px: number): TileCache {
+  const tileSize = 16 * px;
+  const spriteColors = {
+    light: theme.tileLight,
+    mid: theme.tileMid,
+    dark: theme.tileDark,
+  };
+
+  const createTileCanvas = (): [HTMLCanvasElement, CanvasRenderingContext2D | null] => {
+    const c = document.createElement('canvas');
+    c.width = tileSize;
+    c.height = tileSize;
+    const cCtx = c.getContext('2d', { alpha: false });
+    if (cCtx) {
+      cCtx.imageSmoothingEnabled = false;
+      cCtx.fillStyle = theme.bg;
+      cCtx.fillRect(0, 0, tileSize, tileSize);
+      cCtx.strokeStyle = theme.gridLine;
+      cCtx.lineWidth = 1;
+      cCtx.strokeRect(0.5, 0.5, tileSize, tileSize);
+    }
+    return [c, cCtx];
+  };
+
+  const sprites = {} as Record<MainSpriteKey, HTMLCanvasElement>;
+  (Object.keys(SPRITES) as MainSpriteKey[]).forEach((k) => {
+    const [c, cCtx] = createTileCanvas();
+    if (cCtx) {
+      drawSprite(cCtx, SPRITES[k].rows, 0, 0, px, spriteColors);
+    }
+    sprites[k] = c;
+  });
+
+  const dithers = DITHER_PATTERNS.map((patternFn) => {
+    const [c, cCtx] = createTileCanvas();
+    if (cCtx) {
+      drawDitherTile(cCtx, patternFn, 0, 0, px, theme.tileLight);
+    }
+    return c;
+  });
+
+  return {
+    key: `${theme.bg}-${theme.tileLight}-${theme.tileMid}-${theme.tileDark}-${theme.gridLine}-${px}`,
+    sprites,
+    dithers,
+  };
+}
+
 export const MacintoshBackground: React.FC<MacintoshBackgroundProps> = ({
   theme,
   filter,
@@ -31,8 +86,8 @@ export const MacintoshBackground: React.FC<MacintoshBackgroundProps> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const offsetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const lastTimestampRef = useRef<number>(0);
+  const tileCacheRef = useRef<TileCache | null>(null);
 
-  // Store latest render config in ref so requestAnimationFrame loop doesn't tear down on prop change
   const configRef = useRef({
     theme,
     filter,
@@ -70,16 +125,14 @@ export const MacintoshBackground: React.FC<MacintoshBackgroundProps> = ({
     } = configRef.current;
     const tileSize = 16 * px;
 
-    ctx.fillStyle = curTheme.bg;
-    ctx.fillRect(0, 0, w, h);
+    const expectedCacheKey = `${curTheme.bg}-${curTheme.tileLight}-${curTheme.tileMid}-${curTheme.tileDark}-${curTheme.gridLine}-${px}`;
+    if (!tileCacheRef.current || tileCacheRef.current.key !== expectedCacheKey) {
+      tileCacheRef.current = buildOffscreenTileCache(curTheme, px);
+    }
+    const cache = tileCacheRef.current;
 
     const activeKeys = getActiveSpriteKeys(curFilter);
     const density = DENSITY_MAP[curDensityLevel] || DENSITY_MAP[2];
-    const spriteColors = {
-      light: curTheme.tileLight,
-      mid: curTheme.tileMid,
-      dark: curTheme.tileDark,
-    };
 
     const offsetX = offsetRef.current.x;
     const offsetY = offsetRef.current.y;
@@ -91,43 +144,35 @@ export const MacintoshBackground: React.FC<MacintoshBackgroundProps> = ({
 
     for (let row = startRow; row <= endRow; row++) {
       for (let col = startCol; col <= endCol; col++) {
-        const drawX = col * tileSize - offsetX;
-        const drawY = row * tileSize - offsetY;
-
-        ctx.strokeStyle = curTheme.gridLine;
-        ctx.lineWidth = 1;
-        ctx.strokeRect(Math.floor(drawX) + 0.5, Math.floor(drawY) + 0.5, tileSize, tileSize);
+        const drawX = Math.floor(col * tileSize - offsetX);
+        const drawY = Math.floor(row * tileSize - offsetY);
 
         const rnd = hashCell(col, row, curSeed);
         if (rnd < density.iconRatio && activeKeys.length > 0) {
           const idx = Math.floor(
             hashCell(col + 17, row - 31, curSeed + 7) * activeKeys.length
           );
-          const sprite = SPRITES[activeKeys[idx]];
-          drawSprite(ctx, sprite.rows, drawX, drawY, px, spriteColors);
+          const spriteTile = cache.sprites[activeKeys[idx]];
+          if (spriteTile) {
+            ctx.drawImage(spriteTile, drawX, drawY);
+          }
         } else {
           const dIdx = Math.floor(
-            hashCell(col - 9, row + 13, curSeed + 3) * DITHER_PATTERNS.length
+            hashCell(col - 9, row + 13, curSeed + 3) * cache.dithers.length
           );
-          drawDitherTile(
-            ctx,
-            DITHER_PATTERNS[dIdx],
-            drawX,
-            drawY,
-            px,
-            curTheme.tileLight
-          );
+          const ditherTile = cache.dithers[dIdx];
+          if (ditherTile) {
+            ctx.drawImage(ditherTile, drawX, drawY);
+          }
         }
       }
     }
   }, []);
 
-  // Re-render immediately when visual properties change
   useEffect(() => {
     renderFrame();
   }, [theme, filter, pixelScale, densityLevel, seed, renderFrame]);
 
-  // Setup resize listener & animation loop once
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -151,15 +196,20 @@ export const MacintoshBackground: React.FC<MacintoshBackgroundProps> = ({
     let rafId = 0;
     const animate = (timestamp: number) => {
       if (!lastTimestampRef.current) lastTimestampRef.current = timestamp;
-      const dt = Math.min((timestamp - lastTimestampRef.current) / 1000, 0.1);
-      lastTimestampRef.current = timestamp;
+      const elapsed = timestamp - lastTimestampRef.current;
 
-      const { isPlaying: curPlaying, speedLevel: curSpeed } = configRef.current;
-      if (curPlaying && curSpeed > 0) {
-        const speedPreset = SPEED_MAP[curSpeed] || SPEED_MAP[1];
-        offsetRef.current.x += speedPreset.pxPerSec * dt;
-        offsetRef.current.y += speedPreset.pxPerSec * 0.65 * dt;
-        renderFrame();
+      // Render at ~30fps interval (32ms) for smooth retro pixel motion with minimal CPU load
+      if (elapsed >= 32) {
+        const dt = Math.min(elapsed / 1000, 0.1);
+        lastTimestampRef.current = timestamp;
+
+        const { isPlaying: curPlaying, speedLevel: curSpeed } = configRef.current;
+        if (curPlaying && curSpeed > 0) {
+          const speedPreset = SPEED_MAP[curSpeed] || SPEED_MAP[1];
+          offsetRef.current.x += speedPreset.pxPerSec * dt;
+          offsetRef.current.y += speedPreset.pxPerSec * 0.65 * dt;
+          renderFrame();
+        }
       }
 
       rafId = requestAnimationFrame(animate);

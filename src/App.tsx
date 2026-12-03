@@ -17,6 +17,7 @@ import { HomeStudioSection } from './sections/HomeStudioSection';
 import { ApuntesSection } from './sections/ApuntesSection';
 import { ResenasSection } from './sections/ResenasSection';
 import { VideosSection } from './sections/VideosSection';
+import { PodcastSection } from './sections/PodcastSection';
 import { QuotesEditorialSection } from './sections/QuotesEditorialSection';
 import { EspacioTemporalSection } from './sections/EspacioTemporalSection';
 
@@ -151,7 +152,7 @@ export default function App() {
         {activeSection !== 'home' && (
           <div className="mac-window px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono-mac text-xs">
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 border rounded font-bold text-[10px] uppercase border-[var(--mac-border)] bg-[var(--mac-surface-alt)]">
+              <span className="px-2 py-0.5 border rounded font-bold text-[10px] uppercase theme-badge-dark">
                 Sección activa
               </span>
               <strong>{activeMeta.label}</strong>
@@ -204,6 +205,11 @@ export default function App() {
 
           <VideosSection
             hidden={activeSection !== 'videos'}
+            theme={theme}
+          />
+
+          <PodcastSection
+            hidden={activeSection !== 'podcast'}
             theme={theme}
           />
 
